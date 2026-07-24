@@ -143,6 +143,10 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => view('filament.components.admin-ui-theme-classes')->render()
             )
             ->renderHook(
+                PanelsRenderHook::GLOBAL_SEARCH_BEFORE,
+                fn (): string => view('filament.components.server-time')->render()
+            )
+            ->renderHook(
                 PanelsRenderHook::USER_MENU_AFTER,
                 fn (): string => view('filament.components.logout-button')->render()
             );

@@ -25,8 +25,7 @@ class AuditLogRelationManager extends RelationManager
 
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('Oleh')
-                    ->default('Sistem')
-                    ->searchable(),
+                    ->default('Sistem'),
 
                 Tables\Columns\TextColumn::make('event')
                     ->label('Kejadian')
@@ -35,6 +34,7 @@ class AuditLogRelationManager extends RelationManager
                         'created' => 'Dibuat',
                         'status_changed' => 'Status Berubah',
                         'assigned' => 'Ditugaskan',
+                        'priority_changed' => 'Prioritas Berubah',
                         'resolved' => 'Diselesaikan',
                         'closed' => 'Ditutup',
                         'updated' => 'Diperbarui',
@@ -44,6 +44,7 @@ class AuditLogRelationManager extends RelationManager
                         'created' => 'info',
                         'status_changed' => 'warning',
                         'assigned' => 'primary',
+                        'priority_changed' => 'warning',
                         'resolved' => 'success',
                         'closed' => 'gray',
                         'updated' => 'gray',

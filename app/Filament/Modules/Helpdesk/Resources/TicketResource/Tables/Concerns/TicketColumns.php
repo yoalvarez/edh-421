@@ -16,32 +16,28 @@ class TicketColumns
                 ->label('No. Tiket')
                 ->searchable()
                 ->sortable()
-                ->copyable()
-                ->weight('bold'),
+                ->weight('bold')
+                ->color('primary')
+                ->url(fn (\App\Models\Ticket $record): string => \App\Filament\Modules\Helpdesk\Resources\TicketResource::getUrl('view', ['record' => $record]))
+                ->extraAttributes(['class' => 'hover:underline']),
 
-            Tables\Columns\IconColumn::make('sla_status')
-                ->label('SLA')
-                ->state(function ($record) {
+            Tables\Columns\TextColumn::make('sla_due_at')
+                ->label('Batas Pengerjaan')
+                ->dateTime('d M Y H:i')
+                ->sortable()
+                ->placeholder('-')
+                ->icon(function ($record) {
                     if (! $record || ! $record->sla_due_at || ! $record->isOpen()) {
                         return null;
                     }
-
-                    return $record->isSlaOverdue() ? 'overdue' : 'ok';
+                    return $record->isSlaOverdue() ? 'heroicon-s-exclamation-triangle' : 'heroicon-s-check-circle';
                 })
-                ->icon(fn ($state) => match ($state) {
-                    'overdue' => 'heroicon-s-exclamation-triangle',
-                    'ok' => 'heroicon-s-check-circle',
-                    default => null,
-                })
-                ->color(fn ($state) => match ($state) {
-                    'overdue' => 'danger',
-                    'ok' => 'success',
-                    default => 'gray',
-                })
-                ->tooltip(fn ($record) => ($record && $record->sla_due_at)
-                    ? 'Batas SLA: '.$record->sla_due_at->format('d M Y H:i')
-                    : null
-                ),
+                ->color(function ($record) {
+                    if (! $record || ! $record->sla_due_at || ! $record->isOpen()) {
+                        return 'gray';
+                    }
+                    return $record->isSlaOverdue() ? 'danger' : 'success';
+                }),
 
             Tables\Columns\TextColumn::make('subject')
                 ->label('Subjek')
@@ -58,25 +54,15 @@ class TicketColumns
                 ->label('Layanan')
                 ->badge()
                 ->formatStateUsing(fn ($state) => TicketCategory::tryLabel($state))
-                ->color(fn (string $state): string => TicketCategory::tryColor($state)),
-
-            Tables\Columns\TextColumn::make('priority')
-                ->label('Prioritas')
-                ->badge()
-                ->formatStateUsing(fn ($state) => TicketPriority::tryLabel($state))
-                ->color(fn (string $state): string => TicketPriority::tryColor($state)),
+                ->color(fn (string $state): string => TicketCategory::tryColor($state))
+                ->description(fn ($record): string => 'Prioritas: ' . TicketPriority::tryLabel($record->priority)),
 
             Tables\Columns\TextColumn::make('status')
                 ->label('Status')
                 ->badge()
                 ->formatStateUsing(fn ($state) => TicketStatus::tryLabel($state))
-                ->color(fn (string $state): string => TicketStatus::tryColor($state)),
-
-            Tables\Columns\TextColumn::make('assignedTo.name')
-                ->label('Ditugaskan')
-                ->default('-')
-                ->searchable()
-                ->toggleable(),
+                ->color(fn (string $state): string => TicketStatus::tryColor($state))
+                ->description(fn ($record): string => $record->assignedTo ? $record->assignedTo->name : 'Belum ditugaskan'),
 
             Tables\Columns\TextColumn::make('device.hostname')
                 ->label('Perangkat')
@@ -87,7 +73,8 @@ class TicketColumns
                 ->label('Dibuat')
                 ->dateTime('d M Y H:i')
                 ->sortable()
-                ->toggleable(),
+                ->toggleable()
+                ->description(fn ($record): string => $record->created_at->diffForHumans()),
 
             Tables\Columns\TextColumn::make('resolved_at')
                 ->label('Diselesaikan')

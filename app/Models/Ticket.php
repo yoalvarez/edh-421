@@ -24,6 +24,9 @@ class Ticket extends Model
         'closed_at' => 'datetime',
         'first_responded_at' => 'datetime',
         'sla_due_at' => 'datetime',
+        'sla_warning_sent_at' => 'datetime',
+        'sla_breach_sent_at' => 'datetime',
+        'sla_paused_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -61,7 +64,7 @@ class Ticket extends Model
     // Relationships
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function device(): BelongsTo
@@ -71,7 +74,7 @@ class Ticket extends Model
 
     public function assignedTo(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_to');
+        return $this->belongsTo(User::class, 'assigned_to')->withTrashed();
     }
 
     public function responses(): HasMany
@@ -133,6 +136,16 @@ class Ticket extends Model
         return in_array($this->status, TicketStatus::openValues(), true);
     }
 
+    public function isCompleted(): bool
+    {
+        return in_array($this->status, TicketStatus::completedValues(), true);
+    }
+
+    public function isPausedStatus(): bool
+    {
+        return in_array($this->status, TicketStatus::pausedValues(), true);
+    }
+
     public function canBeEdited(): bool
     {
         return $this->status !== TicketStatus::Closed->value;
@@ -157,12 +170,30 @@ class Ticket extends Model
 
     public function reopen(): void
     {
+        $sla = app(SlaSettings::class);
+        $newSlaDueAt = now()->addHours(
+            TicketPriority::tryFrom($this->priority)?->slaHours($sla) ?? $sla->low_hours
+        );
+
         $this->update([
             // Jika masih ada penanggung jawab, langsung masuk in_progress
             // Jika tidak ada, kembali ke open agar bisa di-assign ulang
             'status' => $this->assigned_to ? TicketStatus::InProgress->value : TicketStatus::Open->value,
+            'resolution_notes' => null, // Hapus keterangan penyelesaian lama
             'resolved_at' => null,
             'closed_at' => null,
+            'sla_due_at' => $newSlaDueAt,
+            'sla_paused_at' => null,
+            'sla_warning_sent_at' => null,
+            'sla_breach_sent_at' => null,
+        ]);
+
+        // Tambahkan komentar internal bahwa tiket ini direopen
+        \App\Models\TicketResponse::create([
+            'ticket_id' => $this->id,
+            'user_id' => auth()->id(),
+            'response' => 'Tiket dibuka kembali (Reopen) oleh Admin.',
+            'is_internal_note' => true,
         ]);
     }
 

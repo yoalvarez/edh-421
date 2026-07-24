@@ -186,12 +186,24 @@ class TicketReport extends Page implements HasForms
                 'Prioritas',
                 'Subjek',
                 'Status',
+                'Batas SLA',
+                'Status SLA',
                 'Ditugaskan Ke',
                 'Waktu Penyelesaian',
             ]);
 
             // Data
             foreach ($this->reportService()->lazyTickets($this->startDate, $this->endDate) as $ticket) {
+                $isOverdue = false;
+                if ($ticket->sla_due_at) {
+                    if ($ticket->isOpen()) {
+                        $isOverdue = $ticket->sla_due_at->isPast();
+                    } else {
+                        $completionDate = $ticket->resolved_at ?? $ticket->closed_at ?? now();
+                        $isOverdue = $completionDate->gt($ticket->sla_due_at);
+                    }
+                }
+
                 fputcsv($file, [
                     $ticket->ticket_number,
                     $ticket->created_at->format('d/m/Y H:i'),
@@ -200,6 +212,8 @@ class TicketReport extends Page implements HasForms
                     $this->getPriorityLabel($ticket->priority),
                     $ticket->subject,
                     $this->getStatusLabel($ticket->status),
+                    $ticket->sla_due_at ? $ticket->sla_due_at->format('d/m/Y H:i') : '-',
+                    $ticket->sla_due_at ? ($isOverdue ? 'Terlambat' : 'Tepat Waktu') : '-',
                     $ticket->assignedTo->name ?? '-',
                     $ticket->resolved_at ? $ticket->resolved_at->format('d/m/Y H:i') : '-',
                 ]);

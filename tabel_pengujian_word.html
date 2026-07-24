@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Log Pengujian Black-Box</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 11pt;
+        }
+        th, td {
+            border: 1px solid #000000;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        code {
+            background-color: #f9f2f4;
+            color: #c7254e;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+        }
+    </style>
+</head>
+<body>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID Uji</th>
+            <th>Fitur / Modul</th>
+            <th>Skenario Pengujian</th>
+            <th>Data Masukan (Input Faktual)</th>
+            <th>Hasil yang Diharapkan</th>
+            <th>Status / Hasil Riil</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><b>TF-01</b></td>
+            <td>Autentikasi</td>
+            <td>Validasi masuk sistem menggunakan kredensial yang terdaftar resmi.</td>
+            <td>NIP: <code>199803124</code><br>Password: <code>PajakCimahi2026!</code></td>
+            <td>Sistem meloloskan akses dan mengarahkan pengguna ke halaman dasbor utama sesuai hak akses peran.</td>
+            <td><b>Passed:</b> Berhasil masuk dasbor dan terautentikasi dengan baik.</td>
+        </tr>
+        <tr>
+            <td><b>TF-02</b></td>
+            <td>Autentikasi</td>
+            <td>Perlindungan akun terhadap upaya percobaan masuk secara paksa (<i>Brute Force</i>).</td>
+            <td>Memasukkan kata sandi salah sebanyak 5 kali berturut-turut pada NIP <code>199803124</code>.</td>
+            <td>Sistem menolak akses, menampilkan pesan peringatan, dan mengunci formulir pendaftaran masuk secara sementara.</td>
+            <td><b>Passed:</b> Sistem menolak akses dan mengunci sementara.</td>
+        </tr>
+        <tr>
+            <td><b>TF-03</b></td>
+            <td>Hak Akses (RBAC)</td>
+            <td>Pembatasan akses halaman perimeter admin dari pengguna umum.</td>
+            <td>Akun peran Pegawai mengakses langsung tautan URL <code>/admin/devices</code> melalui peramban.</td>
+            <td>Sistem memblokir pemuatan halaman dan melempar pesan galat keamanan <i>403 Forbidden</i>.</td>
+            <td><b>Passed:</b> Sistem memblokir pemuatan halaman admin.</td>
+        </tr>
+        <tr>
+            <td><b>TF-04</b></td>
+            <td>Data Perangkat</td>
+            <td>Validasi kepatuhan format pengisian alamat jaringan perangkat.</td>
+            <td>Mengisi kolom IP Address dengan nilai teks non-standar: <code>10.9.1.350</code>.</td>
+            <td>Sistem menolak penyimpanan data dan memunculkan notifikasi galat "Format IPv4 tidak sah".</td>
+            <td><b>Passed:</b> Sistem menolak IP dan memunculkan galat.</td>
+        </tr>
+        <tr>
+            <td><b>TF-05</b></td>
+            <td>Data Perangkat</td>
+            <td>Pemrosesan massal rekam data spesifikasi gawai melalui dokumen eksternal.</td>
+            <td>Mengunggah fail <code>data_perangkat.xlsx</code> dengan baris ke-12 mengosongkan kolom RAM yang bersifat wajib.</td>
+            <td>Sistem membatalkan seluruh rangkaian transaksi (<i>rollback</i> transaksi) dan mendeteksi nomor baris yang cacat.</td>
+            <td><b>Passed:</b> Sistem membatalkan transaksi unggahan karena field wajib kosong.</td>
+        </tr>
+        <tr>
+            <td><b>TF-06</b></td>
+            <td>Meja Layanan</td>
+            <td>Pencatatan aduan kendala baru dan penerbitan nomor referensi pelacakan.</td>
+            <td>Subjek: <code>Koneksi LAN Terputus</code><br>Kategori: <code>Jaringan</code><br>Prioritas: <code>High</code>.</td>
+            <td>Dokumentasi aduan tersimpan, nomor tiket otomatis <code>TKT-20260719-0001</code> terbit, dan status awal terekam <code>Open</code>.</td>
+            <td><b>Passed:</b> Tiket diterbitkan dengan nomor tiket dan Status open.</td>
+        </tr>
+        <tr>
+            <td><b>TF-07</b></td>
+            <td>Meja Layanan</td>
+            <td>Validasi batasan kapasitas dokumen pendukung laporan kendala.</td>
+            <td>Mengunggah berkas foto kerusakan <code>arsip_error.png</code> dengan kapasitas ukuran berkas 6.5 MB.</td>
+            <td>Aplikasi menolak berkas dan menampilkan peringatan batas maksimal unggahan berkas sebesar 5 MB.</td>
+            <td><b>Passed:</b> Aplikasi menolak berkas dan menampilkan peringatan.</td>
+        </tr>
+        <tr>
+            <td><b>TF-08</b></td>
+            <td>Meja Layanan</td>
+            <td>Manajemen pelacakan durasi kerja petugas (<i>SLA Timer</i>).</td>
+            <td>Petugas adsis mengklik aksi tindakan tombol "Ambil Alih Tiket".</td>
+            <td>Status rekaman berubah menjadi <code>In Progress</code> dan sistem mulai menghitung tenggat waktu penyelesaian masalah.</td>
+            <td><b>Passed:</b> Status tiket berubah menjadi in_progress setelah diambil alih.</td>
+        </tr>
+        <tr>
+            <td><b>TF-09</b></td>
+            <td>Meja Layanan</td>
+            <td>Mekanisme penghentian sementara penghitungan tenggat perbaikan akibat faktor eksternal.</td>
+            <td>Petugas adsis mengaktifkan status "Menunggu Suku Cadang" pada lembar penanganan.</td>
+            <td>Sistem menghentikan penghitungan waktu berjalan (<i>SLA Paused</i>) dan merekam penanda waktu pada atribut <code>sla_paused_at</code>.</td>
+            <td><b>Passed:</b> SLA dihentikan sementara, SLA Paused direkam dengan status Menunggu Suku Cadang.</td>
+        </tr>
+        <tr>
+            <td><b>TF-10</b></td>
+            <td>Meja Layanan</td>
+            <td>Pengesahan penutupan berkas aduan secara formal oleh pemilik tiket.</td>
+            <td>Pegawai membuka tiket berstatus <code>Resolved</code>, memilih Rating Bintang 5, dan klik "Tutup Tiket".</td>
+            <td>Data kepuasan tersimpan, status berubah menjadi <code>Closed</code>, dan seluruh isian formulir terkunci menjadi hanya-baca (<i>Read-Only</i>).</td>
+            <td><b>Passed:</b> Data kepuasan tersimpan, status berubah ke closed.</td>
+        </tr>
+        <tr>
+            <td><b>TF-11</b></td>
+            <td>Otomatisasi</td>
+            <td>Penertiban administrasi tiket menggantung melalui fungsi tugas latar belakang.</td>
+            <td>Membiarkan tiket berstatus <code>Resolved</code> selama lebih dari 3 hari tanpa respons ulasan dari pegawai.</td>
+            <td>Skrip penjadwal (<i>task scheduler</i>) menutup tiket secara otomatis pada pukul 06.00 dengan status <code>Closed (Auto-Close)</code>.</td>
+            <td><b>Passed:</b> Skrip penjadwal mengubah tiket lama menjadi closed.</td>
+        </tr>
+        <tr>
+            <td><b>TF-12</b></td>
+            <td>Knowledge Base</td>
+            <td>Penyajian saran solusi mandiri secara proaktif berdasarkan kata kunci.</td>
+            <td>Pegawai mengetik teks kata kunci <code>Prin</code> (4 karakter) pada kolom subjek formulir laporan.</td>
+            <td>Kotak dialog "Artikel KB Terkait" secara dinamis memuat daftar judul solusi mengenai perbaikan printer.</td>
+            <td><b>Passed:</b> Sistem secara dinamis memuat 3 artikel KB terkait.</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

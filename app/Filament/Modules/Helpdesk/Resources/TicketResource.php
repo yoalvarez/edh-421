@@ -119,7 +119,6 @@ class TicketResource extends Resource implements HasShieldPermissions
     public static function getRelations(): array
     {
         return [
-            // ResponsesRelationManager diganti dengan TicketChatWidget
             RelationManagers\AuditLogRelationManager::class,
         ];
     }

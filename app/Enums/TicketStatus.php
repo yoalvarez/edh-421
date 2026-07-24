@@ -7,6 +7,7 @@ enum TicketStatus: string
     case Open = 'open';
     case InProgress = 'in_progress';
     case WaitingForUser = 'waiting_for_user';
+    case PendingVendor = 'pending_vendor';
     case Resolved = 'resolved';
     case Closed = 'closed';
 
@@ -16,6 +17,7 @@ enum TicketStatus: string
             self::Open => 'Dibuka',
             self::InProgress => 'Diproses',
             self::WaitingForUser => 'Menunggu User',
+            self::PendingVendor => 'Menunggu Sparepart',
             self::Resolved => 'Selesai',
             self::Closed => 'Ditutup',
         };
@@ -27,6 +29,7 @@ enum TicketStatus: string
             self::Open => 'danger',
             self::InProgress => 'warning',
             self::WaitingForUser => 'info',
+            self::PendingVendor => 'gray',
             self::Resolved => 'success',
             self::Closed => 'gray',
         };
@@ -38,6 +41,15 @@ enum TicketStatus: string
             self::Open->value,
             self::InProgress->value,
             self::WaitingForUser->value,
+            self::PendingVendor->value,
+        ];
+    }
+
+    public static function pausedValues(): array
+    {
+        return [
+            self::WaitingForUser->value,
+            self::PendingVendor->value,
         ];
     }
 

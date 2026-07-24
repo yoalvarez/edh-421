@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\TicketAssignedNotification;
 use App\Notifications\TicketCreatedNotification;
 use App\Notifications\TicketStatusChangedNotification;
+use App\Settings\SlaSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
@@ -99,6 +100,10 @@ class TicketObserver
         if ($ticket->isDirty('assigned_to') && $ticket->assigned_to) {
             $this->handleAssignment($ticket);
         }
+
+        if ($ticket->isDirty('priority')) {
+            $this->handlePriorityChange($ticket);
+        }
     }
 
     /**
@@ -113,10 +118,63 @@ class TicketObserver
 
     public function forceDeleted(Ticket $ticket): void {}
 
+    private function handlePriorityChange(Ticket $ticket): void
+    {
+        $oldPriority = $ticket->getOriginal('priority');
+        $newPriority = $ticket->priority;
+
+        $sla = app(SlaSettings::class);
+        $newSlaDueAt = now()->addHours(
+            \App\Enums\TicketPriority::from((string) $newPriority)->slaHours($sla)
+        );
+
+        // Recalculate SLA dan reset kolom notifikasi agar warning/breach bisa dikirim ulang
+        $ticket->updateQuietly([
+            'sla_due_at' => $newSlaDueAt,
+            'sla_warning_sent_at' => null,
+            'sla_breach_sent_at' => null,
+        ]);
+
+        $oldLabel = \App\Enums\TicketPriority::tryLabel($oldPriority) ?? $oldPriority;
+        $newLabel = \App\Enums\TicketPriority::tryLabel($newPriority) ?? $newPriority;
+
+        $this->writeAuditLog(
+            $ticket,
+            'priority_changed',
+            "Prioritas berubah dari \"{$oldLabel}\" menjadi \"{$newLabel}\". Batas SLA diperbarui ke {$newSlaDueAt->format('d M Y H:i')}.",
+            ['priority' => $oldPriority],
+            ['priority' => $newPriority, 'sla_due_at' => $newSlaDueAt->toDateTimeString()]
+        );
+
+        // Notifikasi ke assignee jika ada dan bukan pelaku perubahan
+        if ($ticket->assigned_to && $ticket->assigned_to !== auth()->id()) {
+            $assignee = User::find($ticket->assigned_to);
+            if ($assignee) {
+                $assignee->notify(\App\Notifications\TicketAssignedNotification::forAssignee($ticket));
+            }
+        }
+    }
+
     private function handleStatusChange(Ticket $ticket): void
     {
         $oldStatus = $ticket->getOriginal('status');
         $newStatus = $ticket->status;
+
+        // SLA Hold / Pause Logic
+        $isOldStatusPaused = in_array($oldStatus, TicketStatus::pausedValues(), true);
+        $isNewStatusPaused = in_array($newStatus, TicketStatus::pausedValues(), true);
+
+        if ($isNewStatusPaused && !$isOldStatusPaused) {
+            $ticket->updateQuietly(['sla_paused_at' => now()]);
+        } elseif ($isOldStatusPaused && !$isNewStatusPaused) {
+            if ($ticket->sla_paused_at && $ticket->sla_due_at) {
+                $pausedMinutes = $ticket->sla_paused_at->diffInMinutes(now());
+                $ticket->updateQuietly([
+                    'sla_due_at' => $ticket->sla_due_at->addMinutes($pausedMinutes),
+                    'sla_paused_at' => null,
+                ]);
+            }
+        }
 
         $oldStatusLabel = TicketStatus::tryLabel($oldStatus) ?? $oldStatus;
         $newStatusLabel = TicketStatus::tryLabel($newStatus) ?? $newStatus;
