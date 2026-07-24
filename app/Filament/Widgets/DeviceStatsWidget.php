@@ -22,6 +22,13 @@ class DeviceStatsWidget extends Widget
 
     protected static bool $isLazy = true;
 
+    #[\Livewire\Attributes\On('refreshDeviceStats')]
+    public function refreshStats(): void
+    {
+        // This empty method just triggers a re-render of the widget
+        // when the 'refreshDeviceStats' event is dispatched.
+    }
+
     protected static ?int $sort = 4;
 
     protected int|string|array $columnSpan = 'full';

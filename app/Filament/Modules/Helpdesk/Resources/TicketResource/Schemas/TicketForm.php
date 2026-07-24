@@ -129,7 +129,7 @@ class TicketForm
                         Forms\Components\Select::make('assigned_to')
                             ->label('Ditugaskan Ke')
                             ->options(function () {
-                                return User::role('Admin')
+                                return User::role(\App\Models\User::ROLE_AGENT)
                                     ->withCount(['assignedTickets as active_tickets' => fn ($q) => $q->whereIn('status', TicketStatus::openValues()),
                                     ])
                                     ->get()

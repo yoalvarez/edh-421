@@ -14,6 +14,17 @@ class Device extends Model
     protected $casts = [
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            Cache::forget('device_stats_widget');
+        });
+
+        static::deleted(function () {
+            Cache::forget('device_stats_widget');
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class)->withTrashed();

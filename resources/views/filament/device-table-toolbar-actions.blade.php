@@ -2,7 +2,7 @@
     size="sm"
     color="gray"
     icon="heroicon-o-arrow-down-tray"
-    wire:click="mountTableHeaderAction('export')"
+    wire:click="mountTableAction('export')"
 >
     Ekspor
 </x-filament::button>
@@ -11,7 +11,7 @@
     size="sm"
     color="gray"
     icon="heroicon-o-arrow-up-tray"
-    wire:click="mountTableHeaderAction('import')"
+    wire:click="mountTableAction('import')"
 >
     Impor
 </x-filament::button>

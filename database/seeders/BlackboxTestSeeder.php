@@ -14,9 +14,9 @@ class BlackboxTestSeeder extends Seeder
      */
     public function run(): void
     {
-        // Pastikan role Member dan Admin ada
+        // Pastikan role Member dan Agent ada
         Role::firstOrCreate(['name' => 'Member']);
-        Role::firstOrCreate(['name' => 'Admin']);
+        Role::firstOrCreate(['name' => 'Agent']);
 
         // Akun Pegawai (TF-01, TF-02)
         $pegawai = User::firstOrCreate(
@@ -44,8 +44,8 @@ class BlackboxTestSeeder extends Seeder
             ]
         );
 
-        if (!$adsis->hasRole('Admin')) {
-            $adsis->assignRole('Admin');
+        if (!$adsis->hasRole('Agent')) {
+            $adsis->assignRole('Agent');
         }
     }
 }

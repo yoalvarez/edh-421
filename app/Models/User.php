@@ -25,13 +25,13 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, MustVerif
 
     public const ROLE_SUPER_ADMIN = 'super_admin';
 
-    public const ROLE_ADMIN = 'Admin';
+    public const ROLE_AGENT = 'Agent';
 
     public const ROLE_MEMBER = 'Member';
 
     public const IT_ADMIN_ROLES = [
         self::ROLE_SUPER_ADMIN,
-        self::ROLE_ADMIN,
+        self::ROLE_AGENT,
     ];
 
     /**

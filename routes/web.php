@@ -24,3 +24,14 @@ Route::middleware(['auth'])->prefix('reports')->group(function () {
     Route::get('/tickets/export-excel', [TicketReportController::class, 'exportExcel'])->name('reports.tickets.excel');
     Route::get('/tickets/export-pdf', [TicketReportController::class, 'exportPdf'])->name('reports.tickets.pdf');
 });
+
+// Fallback route untuk menangani 404 secara global
+Route::fallback(function () {
+    \Filament\Notifications\Notification::make()
+        ->title('Halaman tidak tersedia')
+        ->body('Halaman yang dituju tidak tersedia atau Anda tidak memiliki akses.')
+        ->danger()
+        ->send();
+
+    return redirect('/admin');
+});

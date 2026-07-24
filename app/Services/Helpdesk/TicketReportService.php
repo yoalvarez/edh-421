@@ -134,7 +134,7 @@ class TicketReportService
 
     public function agentWorkload(): EloquentCollection
     {
-        return User::role('Admin')
+        return User::role(\App\Models\User::ROLE_AGENT)
             ->withCount([
                 'assignedTickets as active_tickets' => fn ($query) => $query->whereIn('status', TicketStatus::openValues()),
             ])

@@ -17,8 +17,10 @@ class DeviceActions
         return [
             Tables\Actions\ViewAction::make()
                 ->url(fn (Device $record): string => DeviceResource::getUrl('view', ['record' => $record])),
-            Tables\Actions\EditAction::make(),
-            Tables\Actions\DeleteAction::make(),
+            Tables\Actions\EditAction::make()
+                ->after(fn (\Livewire\Component $livewire) => $livewire->dispatch('refreshDeviceStats')),
+            Tables\Actions\DeleteAction::make()
+                ->after(fn (\Livewire\Component $livewire) => $livewire->dispatch('refreshDeviceStats')),
         ];
     }
 
@@ -32,7 +34,8 @@ class DeviceActions
             ImportAction::make()
                 ->importer(DeviceImporter::class)
                 ->label('Impor')
-                ->icon('heroicon-o-arrow-up-tray'),
+                ->icon('heroicon-o-arrow-up-tray')
+                ->after(fn (\Livewire\Component $livewire) => $livewire->dispatch('refreshDeviceStats')),
         ];
     }
 
@@ -40,7 +43,8 @@ class DeviceActions
     {
         return [
             Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
+                Tables\Actions\DeleteBulkAction::make()
+                    ->after(fn (\Livewire\Component $livewire) => $livewire->dispatch('refreshDeviceStats')),
             ]),
         ];
     }

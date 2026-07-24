@@ -23,7 +23,8 @@ class ListDevices extends ListRecords
     {
         return [
             Actions\CreateAction::make()
-                ->label('Rekam Data Perangkat'),
+                ->label('Rekam Data Perangkat')
+                ->after(fn (\Livewire\Component $livewire) => $livewire->dispatch('refreshDeviceStats')),
         ];
     }
 }
