@@ -13,10 +13,11 @@ class ApplyUserThemeColor
     public function handle(Request $request, Closure $next)
     {
         if ($user = auth()->user()) {
-            $level = (int) ($user->theme_gray_level ?? 1);
+            $prefs = $user->preferences;
+            $level = (int) ($prefs?->theme_gray_level ?? 1);
             FilamentColor::register([
-                'primary' => self::resolvePrimary($user->theme_color ?? 'amber'),
-                'gray' => self::resolveGray($user->theme_gray ?? 'slate', $level),
+                'primary' => self::resolvePrimary($prefs?->theme_color ?? 'amber'),
+                'gray'    => self::resolveGray($prefs?->theme_gray ?? 'slate', $level),
             ]);
         }
 
@@ -83,12 +84,14 @@ class ApplyUserThemeColor
 
     public static function resolveUiClasses(User $user): array
     {
+        $prefs = $user->preferences;
+
         return [
-            'admin-sidebar-'.self::allowed($user->theme_sidebar_style ?? null, ['default', 'soft', 'dark', 'contrast'], 'default'),
-            'admin-navbar-'.self::allowed($user->theme_navbar_style ?? null, ['clean', 'elevated', 'bordered', 'glass'], 'clean'),
-            'admin-density-'.self::allowed($user->theme_density ?? null, ['comfortable', 'compact', 'dense'], 'comfortable'),
-            'admin-radius-'.self::allowed($user->theme_radius ?? null, ['default', 'soft', 'sharp'], 'default'),
-            'admin-width-'.self::allowed($user->theme_content_width ?? null, ['normal', 'wide', 'full'], 'normal'),
+            'admin-sidebar-'.self::allowed($prefs?->theme_sidebar_style ?? null, ['default', 'soft', 'dark', 'contrast'], 'default'),
+            'admin-navbar-'.self::allowed($prefs?->theme_navbar_style ?? null, ['clean', 'elevated', 'bordered', 'glass'], 'clean'),
+            'admin-density-'.self::allowed($prefs?->theme_density ?? null, ['comfortable', 'compact', 'dense'], 'comfortable'),
+            'admin-radius-'.self::allowed($prefs?->theme_radius ?? null, ['default', 'soft', 'sharp'], 'default'),
+            'admin-width-'.self::allowed($prefs?->theme_content_width ?? null, ['normal', 'wide', 'full'], 'normal'),
         ];
     }
 

@@ -15,7 +15,7 @@ class TicketDeviceOptions
                 ->with('user:id,name')
                 ->orderBy('hostname')
                 ->limit(100)
-                ->get(['id', 'hostname', 'brand', 'model', 'type', 'user_id'])
+                ->get(['id', 'hostname', 'brand', 'type', 'user_id'])
                 ->mapWithKeys(function (Device $device): array {
                     $assignedUser = $device->user;
                     $userLabel = $assignedUser instanceof User ? $assignedUser->name : 'Belum di-assign';
@@ -31,7 +31,7 @@ class TicketDeviceOptions
             ->where('user_id', $userId)
             ->orderBy('hostname')
             ->limit(50)
-            ->get(['id', 'hostname', 'brand', 'model', 'type']);
+            ->get(['id', 'hostname', 'brand', 'type']);
 
         if ($myDevices->isNotEmpty()) {
             $options['Perangkat Saya'] = self::formatDeviceOptions($myDevices);
@@ -41,7 +41,7 @@ class TicketDeviceOptions
             ->whereNull('user_id')
             ->orderBy('hostname')
             ->limit(50)
-            ->get(['id', 'hostname', 'brand', 'model', 'type']);
+            ->get(['id', 'hostname', 'brand', 'type']);
 
         if ($sharedDevices->isNotEmpty()) {
             $options['Perangkat Bersama'] = self::formatDeviceOptions($sharedDevices);

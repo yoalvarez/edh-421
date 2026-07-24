@@ -92,8 +92,20 @@ class ArticleTable
             ])
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->url(fn (Article $record): string => route('article.show', ['slug' => $record->slug]))
-                    ->openUrlInNewTab(),
+                    ->slideOver()
+                    ->modalFooterActionsAlignment(\Filament\Support\Enums\Alignment::Start)
+                    ->extraModalFooterActions([
+                        Tables\Actions\Action::make('voteHelpful')
+                            ->label('Artikel ini bermanfaat')
+                            ->icon('heroicon-s-hand-thumb-up')
+                            ->outlined()
+                            ->color(fn (\App\Models\Article $record) => $record->helpfulVotes()->where('user_id', auth()->id())->exists() ? 'primary' : 'gray')
+                            ->livewireClickHandlerEnabled()
+                            ->action(function (\App\Models\Article $record) {
+                                $record->helpfulVotes()->toggle(auth()->id());
+                            })
+                            ->after(fn () => null),
+                    ]),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])

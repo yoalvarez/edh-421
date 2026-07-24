@@ -12,8 +12,6 @@ class ViewUser extends ViewRecord
     protected static bool $canCreateAnother = false;
 
     // customize redirect after create
-    public function getRedirectUrl(): string
-    {
-        return $this->getResource()::getUrl('index');
-    }
+
 }
+

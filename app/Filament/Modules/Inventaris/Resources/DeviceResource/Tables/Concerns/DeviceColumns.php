@@ -40,11 +40,6 @@ class DeviceColumns
                 ->toggleable(isToggledHiddenByDefault: false)
                 ->placeholder('-'),
 
-            Tables\Columns\TextColumn::make('location')
-                ->label('Lokasi')
-                ->searchable()
-                ->sortable()
-                ->default('-'),
 
             Tables\Columns\TextColumn::make('ip_address')
                 ->label('IP Address')
@@ -58,11 +53,6 @@ class DeviceColumns
                 ->sortable()
                 ->toggleable(isToggledHiddenByDefault: true),
 
-            Tables\Columns\TextColumn::make('model')
-                ->label('Model')
-                ->searchable()
-                ->sortable()
-                ->toggleable(isToggledHiddenByDefault: true),
 
             Tables\Columns\TextColumn::make('serial_number')
                 ->label('No. Seri')
@@ -95,12 +85,6 @@ class DeviceColumns
                 ->formatStateUsing(fn ($state) => DeviceStatus::tryLabel($state))
                 ->color(fn ($state) => DeviceStatus::tryColor($state)),
 
-            Tables\Columns\TextColumn::make('warranty_expiry')
-                ->label('Garansi')
-                ->date()
-                ->sortable()
-                ->color(fn ($record) => $record?->isWarrantyExpired() ? 'danger' : null)
-                ->toggleable(isToggledHiddenByDefault: true),
 
             Tables\Columns\TextColumn::make('created_at')
                 ->label('Dibuat Pada')

@@ -31,27 +31,17 @@ class DeviceImporter extends Importer
             ImportColumn::make('ip_address')
                 ->label('Alamat IP')
                 ->rules(['nullable', 'max:45']),
-            ImportColumn::make('mac_address')
-                ->label('Alamat MAC')
-                ->rules(['nullable', 'max:17']),
             ImportColumn::make('brand')
                 ->label('Merek')
-                ->rules(['nullable', 'max:255']),
-            ImportColumn::make('model')
-                ->label('Model')
                 ->rules(['nullable', 'max:255']),
             ImportColumn::make('serial_number')
                 ->label('Nomor Seri')
                 ->rules(['nullable', 'max:255']),
-            ImportColumn::make('asset_tag')
-                ->label('Tag Aset')
-                ->rules(['nullable', 'max:255']),
+
             ImportColumn::make('os')
                 ->label('Sistem Operasi')
                 ->rules(['nullable', 'max:255']),
-            ImportColumn::make('os_version')
-                ->label('Versi OS')
-                ->rules(['nullable', 'max:255']),
+
             ImportColumn::make('processor')
                 ->label('Prosesor')
                 ->rules(['nullable', 'max:255']),
@@ -61,24 +51,14 @@ class DeviceImporter extends Importer
             ImportColumn::make('storage_type')
                 ->label('Tipe Penyimpanan')
                 ->rules(['nullable', 'in:SSD,HDD,NVMe,Hybrid']),
-            ImportColumn::make('storage_capacity')
-                ->label('Kapasitas Penyimpanan')
-                ->rules(['nullable', 'max:255']),
+
             ImportColumn::make('condition')
                 ->label('Kondisi')
                 ->rules(['nullable', 'in:'.implode(',', array_keys(DeviceCondition::options()))]),
             ImportColumn::make('status')
                 ->label('Status')
                 ->rules(['nullable', 'in:'.implode(',', array_keys(DeviceStatus::options()))]),
-            ImportColumn::make('location')
-                ->label('Lokasi')
-                ->rules(['nullable', 'max:255']),
-            ImportColumn::make('purchase_date')
-                ->label('Tanggal Pembelian')
-                ->rules(['nullable', 'date']),
-            ImportColumn::make('warranty_expiry')
-                ->label('Masa Garansi Habis')
-                ->rules(['nullable', 'date']),
+
             ImportColumn::make('notes')
                 ->label('Catatan')
                 ->rules(['nullable']),
@@ -98,16 +78,7 @@ class DeviceImporter extends Importer
             $device = new Device;
         }
 
-        // Validasi uniqueness asset_tag secara manual
-        if (! empty($this->data['asset_tag'])) {
-            $query = Device::where('asset_tag', $this->data['asset_tag']);
-            if ($device->exists) {
-                $query->where('id', '!=', $device->id);
-            }
-            if ($query->exists()) {
-                throw new \Exception("Tag Aset '{$this->data['asset_tag']}' sudah digunakan oleh perangkat lain.");
-            }
-        }
+
 
         // Set default condition jika tidak disertakan
         if (empty($this->data['condition'])) {

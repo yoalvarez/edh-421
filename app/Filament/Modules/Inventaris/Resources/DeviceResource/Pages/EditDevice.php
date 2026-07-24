@@ -78,8 +78,6 @@ class EditDevice extends EditRecord
         }
     }
 
-    public function getRedirectUrl(): string
-    {
-        return $this->getResource()::getUrl('index');
-    }
+
 }
+

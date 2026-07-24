@@ -21,12 +21,7 @@ class Ticket extends Model
 
     protected $casts = [
         'resolved_at' => 'datetime',
-        'closed_at' => 'datetime',
-        'first_responded_at' => 'datetime',
-        'sla_due_at' => 'datetime',
-        'sla_warning_sent_at' => 'datetime',
-        'sla_breach_sent_at' => 'datetime',
-        'sla_paused_at' => 'datetime',
+        'closed_at'   => 'datetime',
     ];
 
     protected static function booted(): void
@@ -35,11 +30,18 @@ class Ticket extends Model
             if (empty($ticket->ticket_number)) {
                 $ticket->ticket_number = self::generateTicketNumber();
             }
+        });
 
+        // Setelah tiket tersimpan, buat record ticket_sla dengan kalkulasi awal
+        static::created(function (Ticket $ticket) {
             $sla = app(SlaSettings::class);
-            $ticket->sla_due_at = now()->addHours(
+            $dueAt = now()->addHours(
                 TicketPriority::tryFrom($ticket->priority)?->slaHours($sla) ?? $sla->low_hours
             );
+
+            $ticket->sla()->create([
+                'sla_due_at' => $dueAt,
+            ]);
         });
     }
 
@@ -97,6 +99,15 @@ class Ticket extends Model
         return $this->hasOne(TicketRating::class);
     }
 
+    /**
+     * Relasi 1:1 ke tabel ticket_sla.
+     * Gunakan $ticket->sla->sla_due_at, dst.
+     */
+    public function sla(): HasOne
+    {
+        return $this->hasOne(TicketSla::class);
+    }
+
     // Accessors
     public function getPriorityColorAttribute(): string
     {
@@ -125,9 +136,11 @@ class Ticket extends Model
 
     public function isSlaOverdue(): bool
     {
-        return $this->sla_due_at !== null
-            && $this->sla_due_at->isPast()
-            && in_array($this->status, TicketStatus::openValues(), true);
+        $sla = $this->sla;
+
+        return $sla?->sla_due_at !== null
+            && $sla->sla_due_at->isPast()
+            && $this->isOpen();
     }
 
     // Helper methods
@@ -178,21 +191,28 @@ class Ticket extends Model
         $this->update([
             // Jika masih ada penanggung jawab, langsung masuk in_progress
             // Jika tidak ada, kembali ke open agar bisa di-assign ulang
-            'status' => $this->assigned_to ? TicketStatus::InProgress->value : TicketStatus::Open->value,
+            'status'           => $this->assigned_to ? TicketStatus::InProgress->value : TicketStatus::Open->value,
             'resolution_notes' => null, // Hapus keterangan penyelesaian lama
-            'resolved_at' => null,
-            'closed_at' => null,
-            'sla_due_at' => $newSlaDueAt,
-            'sla_paused_at' => null,
-            'sla_warning_sent_at' => null,
-            'sla_breach_sent_at' => null,
+            'resolved_at'      => null,
+            'closed_at'        => null,
         ]);
+
+        // Reset semua kolom SLA di ticket_sla
+        $this->sla()->updateOrCreate(
+            ['ticket_id' => $this->id],
+            [
+                'sla_due_at'          => $newSlaDueAt,
+                'sla_paused_at'       => null,
+                'sla_warning_sent_at' => null,
+                'sla_breach_sent_at'  => null,
+            ]
+        );
 
         // Tambahkan komentar internal bahwa tiket ini direopen
         \App\Models\TicketResponse::create([
-            'ticket_id' => $this->id,
-            'user_id' => auth()->id(),
-            'response' => 'Tiket dibuka kembali (Reopen) oleh Admin.',
+            'ticket_id'        => $this->id,
+            'user_id'          => auth()->id(),
+            'response'         => 'Tiket dibuka kembali (Reopen) oleh Admin.',
             'is_internal_note' => true,
         ]);
     }

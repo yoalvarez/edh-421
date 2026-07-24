@@ -117,7 +117,7 @@ class TicketForm
                             ->label('')
                             ->content(fn (Forms\Get $get) => TicketKnowledgeSuggestions::render(
                                 $get('subject'),
-                                $get('category'),
+                                $get('category')
                             ))
                             ->columnSpanFull(),
                     ])

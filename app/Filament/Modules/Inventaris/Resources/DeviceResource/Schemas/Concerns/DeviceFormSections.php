@@ -69,28 +69,12 @@ class DeviceFormSections
                         default => 'cth: Dell, HP, Lenovo',
                     }),
 
-                Forms\Components\TextInput::make('model')
-                    ->label('Model')
-                    ->maxLength(255)
-                    ->placeholder('cth: MX922, RB750, Latitude 5520'),
-
                 Forms\Components\TextInput::make('serial_number')
                     ->label('Nomor Seri')
                     ->maxLength(255)
                     ->unique(ignoreRecord: true)
                     ->placeholder('cth: ABC123XYZ'),
 
-                Forms\Components\TextInput::make('asset_tag')
-                    ->label('Tag Aset')
-                    ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->placeholder('cth: AST-2024-001'),
-
-                Forms\Components\TextInput::make('location')
-                    ->label('Lokasi')
-                    ->maxLength(255)
-                    ->datalist(['Lantai 1', 'Lantai 2', 'Lantai 3', 'Lantai 4', 'Basement'])
-                    ->placeholder('cth: Lantai 2'),
 
                 Forms\Components\Select::make('unit_id')
                     ->label('Unit Penanggung Jawab')
@@ -123,10 +107,6 @@ class DeviceFormSections
                     ->required(fn (Forms\Get $get) => in_array($get('type'), DeviceType::networkValues(), true))
                     ->placeholder('cth: 10.9.1.XXX'),
 
-                Forms\Components\TextInput::make('mac_address')
-                    ->label('MAC Address')
-                    ->maxLength(17)
-                    ->placeholder('cth: 00:1A:2B:3C:4D:5E'),
             ])
             ->columns(2)
             ->visible($hasNetwork);
@@ -141,10 +121,6 @@ class DeviceFormSections
                     ->maxLength(255)
                     ->placeholder('cth: Windows 11 Pro'),
 
-                Forms\Components\TextInput::make('os_version')
-                    ->label('Versi OS')
-                    ->maxLength(255)
-                    ->placeholder('cth: 22H2'),
 
                 Forms\Components\TextInput::make('processor')
                     ->label('Prosesor')
@@ -166,10 +142,6 @@ class DeviceFormSections
                     ])
                     ->placeholder('Pilih tipe penyimpanan'),
 
-                Forms\Components\TextInput::make('storage_capacity')
-                    ->label('Kapasitas Penyimpanan')
-                    ->maxLength(255)
-                    ->placeholder('cth: 512GB'),
             ])
             ->columns(2)
             ->visible($isKomputer);
@@ -216,11 +188,6 @@ class DeviceFormSections
                     ->default(DeviceStatus::Active->value)
                     ->required(),
 
-                Forms\Components\DatePicker::make('purchase_date')
-                    ->label('Tanggal Pembelian'),
-
-                Forms\Components\DatePicker::make('warranty_expiry')
-                    ->label('Habis Masa Garansi'),
             ])
             ->columns(2);
     }

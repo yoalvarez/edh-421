@@ -129,11 +129,14 @@ class TicketObserver
         );
 
         // Recalculate SLA dan reset kolom notifikasi agar warning/breach bisa dikirim ulang
-        $ticket->updateQuietly([
-            'sla_due_at' => $newSlaDueAt,
-            'sla_warning_sent_at' => null,
-            'sla_breach_sent_at' => null,
-        ]);
+        $ticket->sla()->updateOrCreate(
+            ['ticket_id' => $ticket->id],
+            [
+                'sla_due_at'          => $newSlaDueAt,
+                'sla_warning_sent_at' => null,
+                'sla_breach_sent_at'  => null,
+            ]
+        );
 
         $oldLabel = \App\Enums\TicketPriority::tryLabel($oldPriority) ?? $oldPriority;
         $newLabel = \App\Enums\TicketPriority::tryLabel($newPriority) ?? $newPriority;
@@ -165,12 +168,16 @@ class TicketObserver
         $isNewStatusPaused = in_array($newStatus, TicketStatus::pausedValues(), true);
 
         if ($isNewStatusPaused && !$isOldStatusPaused) {
-            $ticket->updateQuietly(['sla_paused_at' => now()]);
+            $ticket->sla()->updateOrCreate(
+                ['ticket_id' => $ticket->id],
+                ['sla_paused_at' => now()]
+            );
         } elseif ($isOldStatusPaused && !$isNewStatusPaused) {
-            if ($ticket->sla_paused_at && $ticket->sla_due_at) {
-                $pausedMinutes = $ticket->sla_paused_at->diffInMinutes(now());
-                $ticket->updateQuietly([
-                    'sla_due_at' => $ticket->sla_due_at->addMinutes($pausedMinutes),
+            $ticketSla = $ticket->sla;
+            if ($ticketSla?->sla_paused_at && $ticketSla->sla_due_at) {
+                $pausedMinutes = $ticketSla->sla_paused_at->diffInMinutes(now());
+                $ticketSla->update([
+                    'sla_due_at'    => $ticketSla->sla_due_at->addMinutes($pausedMinutes),
                     'sla_paused_at' => null,
                 ]);
             }

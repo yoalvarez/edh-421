@@ -18,31 +18,27 @@ class DeviceFilters
             self::textFilter('hostname', 'Hostname', 'Hostname', 'cari hostname...', 'hostname'),
             self::textFilter('ip_address', 'IP Address', 'IP Address', 'cth: 10.9.1', 'ip_address'),
 
-            Tables\Filters\Filter::make('brand_model')
-                ->label('Merek / Model')
+            Tables\Filters\Filter::make('brand')
+                ->label('Merek')
                 ->form([
                     Forms\Components\TextInput::make('value')
-                        ->label('Merek atau Model')
-                        ->placeholder('cth: Lenovo, OptiPlex')
+                        ->label('Merek')
+                        ->placeholder('cth: Lenovo, Dell')
                         ->live(debounce: 400),
                 ])
                 ->query(fn (Builder $query, array $data): Builder => $query
-                    ->when($data['value'] ?? null, fn (Builder $q, $value) => $q->where(fn ($query) => $query
-                        ->where('brand', 'like', "%{$value}%")
-                        ->orWhere('model', 'like', "%{$value}%")))),
+                    ->when($data['value'] ?? null, fn (Builder $q, $value) => $q->where('brand', 'like', "%{$value}%"))),
 
             Tables\Filters\Filter::make('serial_number')
-                ->label('No. Seri / Tag Aset')
+                ->label('No. Seri')
                 ->form([
                     Forms\Components\TextInput::make('value')
-                        ->label('No. Seri / Tag Aset')
-                        ->placeholder('cth: SN-, AST-')
+                        ->label('No. Seri')
+                        ->placeholder('cth: SN-')
                         ->live(debounce: 400),
                 ])
                 ->query(fn (Builder $query, array $data): Builder => $query
-                    ->when($data['value'] ?? null, fn (Builder $q, $value) => $q->where(fn ($query) => $query
-                        ->where('serial_number', 'like', "%{$value}%")
-                        ->orWhere('asset_tag', 'like', "%{$value}%")))),
+                    ->when($data['value'] ?? null, fn (Builder $q, $value) => $q->where('serial_number', 'like', "%{$value}%"))),
 
             Tables\Filters\Filter::make('type')
                 ->label('Tipe Perangkat')
@@ -79,9 +75,6 @@ class DeviceFilters
                 ->searchable()
                 ->preload(),
 
-            Tables\Filters\SelectFilter::make('location')
-                ->label('Lokasi')
-                ->options(fn () => Device::query()->pluck('location', 'location')->unique()->filter()->sort()),
 
             Tables\Filters\SelectFilter::make('unit_id')
                 ->label('Unit Penanggung Jawab')

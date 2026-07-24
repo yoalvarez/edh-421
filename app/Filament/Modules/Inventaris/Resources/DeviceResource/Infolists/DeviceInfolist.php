@@ -25,28 +25,22 @@ class DeviceInfolist
                     TextEntry::make('user.name')->label('User')->default('Belum Ada'),
                     TextEntry::make('hostname')->label('Hostname / Nama')->default('-'),
                     TextEntry::make('brand')->label('Merek')->default('-'),
-                    TextEntry::make('model')->label('Model')->default('-'),
                     TextEntry::make('serial_number')->label('Nomor Seri')->default('-'),
-                    TextEntry::make('asset_tag')->label('Tag Aset')->default('-'),
-                    TextEntry::make('location')->label('Lokasi')->default('-'),
                     TextEntry::make('unit.name')->label('Unit Penanggung Jawab')->default('-'),
                 ])->columns(2),
 
                 // ── Koneksi Jaringan (komputer + perangkat jaringan) ─────────
                 Section::make('Koneksi Jaringan')->schema([
                     TextEntry::make('ip_address')->label('IP Address')->default('-'),
-                    TextEntry::make('mac_address')->label('MAC Address')->default('-'),
                 ])->columns(2)
                     ->visible(fn ($record) => in_array($record->type, DeviceType::networkCapableValues(), true)),
 
                 // ── Spesifikasi Komputer ──────────────────────────────────────
                 Section::make('Spesifikasi Komputer')->schema([
                     TextEntry::make('os')->label('Sistem Operasi')->default('-'),
-                    TextEntry::make('os_version')->label('Versi OS')->default('-'),
                     TextEntry::make('processor')->label('Prosesor')->default('-'),
                     TextEntry::make('ram')->label('RAM')->default('-'),
                     TextEntry::make('storage_type')->label('Tipe Penyimpanan')->default('-'),
-                    TextEntry::make('storage_capacity')->label('Kapasitas Penyimpanan')->default('-'),
                 ])->columns(2)
                     ->visible(fn ($record) => in_array($record->type, DeviceType::computerValues(), true)),
 
@@ -78,14 +72,13 @@ class DeviceInfolist
                         ->badge()
                         ->formatStateUsing(fn ($state) => DeviceStatus::tryLabel($state))
                         ->color(fn ($state) => DeviceStatus::tryColor($state)),
-                    TextEntry::make('purchase_date')->label('Tanggal Pembelian')->date()->placeholder('-'),
-                    TextEntry::make('warranty_expiry')->label('Habis Masa Garansi')->date()->placeholder('-'),
+
                 ])->columns(2),
 
                 // ── Catatan ───────────────────────────────────────────────────
                 Section::make('Catatan')->schema([
                     TextEntry::make('notes')
-                        ->label('Catatan')
+                        ->hiddenLabel()
                         ->columnSpanFull()
                         ->default('Tidak ada catatan'),
                 ])->collapsible(),

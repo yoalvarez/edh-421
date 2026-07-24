@@ -69,8 +69,8 @@ class TicketReportService
         $resolved = (clone $query)->where('status', TicketStatus::Resolved->value)->count();
         $closed = (clone $query)->where('status', TicketStatus::Closed->value)->count();
 
-        $avgResolutionTime = $this->averageDuration($startDate, $endDate, 'resolved_at', 'day');
-        $avgFirstResponseTime = $this->averageDuration($startDate, $endDate, 'first_responded_at', 'minute');
+        $avgResolutionTime    = $this->averageDuration($startDate, $endDate, 'resolved_at', 'day');
+        $avgFirstResponseTime = $this->averageFirstResponseDuration($startDate, $endDate);
 
         return [
             'total' => $total,
@@ -251,6 +251,24 @@ class TicketReportService
 
         return Ticket::whereBetween('created_at', $this->dateRange($startDate, $endDate))
             ->whereNotNull($resolvedColumn)
+            ->selectRaw("{$expression} as average_duration")
+            ->value('average_duration');
+    }
+
+    /**
+     * Hitung rata-rata waktu respon pertama melalui JOIN ke ticket_sla.
+     */
+    private function averageFirstResponseDuration(string $startDate, string $endDate): float|int|null
+    {
+        $driver = DB::connection()->getDriverName();
+
+        $expression = $driver === 'sqlite'
+            ? "AVG((julianday(ticket_sla.first_responded_at) - julianday(tickets.created_at)) * 24 * 60)"
+            : "AVG(TIMESTAMPDIFF(MINUTE, tickets.created_at, ticket_sla.first_responded_at))";
+
+        return Ticket::whereBetween('tickets.created_at', $this->dateRange($startDate, $endDate))
+            ->join('ticket_sla', 'tickets.id', '=', 'ticket_sla.ticket_id')
+            ->whereNotNull('ticket_sla.first_responded_at')
             ->selectRaw("{$expression} as average_duration")
             ->value('average_duration');
     }

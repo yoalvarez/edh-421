@@ -46,14 +46,6 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, MustVerif
         'phone_number',
         'password',
         'avatar_url',
-        'theme_color',
-        'theme_gray',
-        'theme_gray_level',
-        'theme_sidebar_style',
-        'theme_navbar_style',
-        'theme_density',
-        'theme_radius',
-        'theme_content_width',
     ];
 
     /**
@@ -144,5 +136,23 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, MustVerif
     public function assignedTickets(): HasMany
     {
         return $this->hasMany(Ticket::class, 'assigned_to');
+    }
+
+    /**
+     * Relasi 1:1 ke tabel user_preferences.
+     * Gunakan $user->preferences->theme_color, dst.
+     */
+    public function preferences(): HasOne
+    {
+        return $this->hasOne(UserPreference::class);
+    }
+
+    /**
+     * Shortcut: pastikan preferences selalu ada.
+     * Jika belum ada, buat dengan nilai default.
+     */
+    public function getOrCreatePreferences(): UserPreference
+    {
+        return $this->preferences ?? $this->preferences()->create(UserPreference::defaults());
     }
 }

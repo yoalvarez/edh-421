@@ -63,7 +63,7 @@ class VehicleInfolist
 
                 Section::make('Catatan')
                     ->schema([
-                        TextEntry::make('notes')->label('Catatan')->default('Tidak ada catatan')->columnSpanFull(),
+                        TextEntry::make('notes')->hiddenLabel()->default('Tidak ada catatan')->columnSpanFull(),
                     ])->collapsible(),
             ]);
     }

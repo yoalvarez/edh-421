@@ -21,19 +21,19 @@ class TicketColumns
                 ->url(fn (\App\Models\Ticket $record): string => \App\Filament\Modules\Helpdesk\Resources\TicketResource::getUrl('view', ['record' => $record]))
                 ->extraAttributes(['class' => 'hover:underline']),
 
-            Tables\Columns\TextColumn::make('sla_due_at')
+            Tables\Columns\TextColumn::make('sla.sla_due_at')
                 ->label('Batas Pengerjaan')
                 ->dateTime('d M Y H:i')
                 ->sortable()
                 ->placeholder('-')
                 ->icon(function ($record) {
-                    if (! $record || ! $record->sla_due_at || ! $record->isOpen()) {
+                    if (! $record || ! $record->sla?->sla_due_at || ! $record->isOpen()) {
                         return null;
                     }
                     return $record->isSlaOverdue() ? 'heroicon-s-exclamation-triangle' : 'heroicon-s-check-circle';
                 })
                 ->color(function ($record) {
-                    if (! $record || ! $record->sla_due_at || ! $record->isOpen()) {
+                    if (! $record || ! $record->sla?->sla_due_at || ! $record->isOpen()) {
                         return 'gray';
                     }
                     return $record->isSlaOverdue() ? 'danger' : 'success';

@@ -23,38 +23,26 @@ class DeviceExporter extends Exporter
             ExportColumn::make('hostname'),
             ExportColumn::make('ip_address')
                 ->label('Alamat IP'),
-            ExportColumn::make('mac_address')
-                ->label('Alamat MAC'),
+
             ExportColumn::make('brand')
                 ->label('Merek'),
-            ExportColumn::make('model')
-                ->label('Model'),
             ExportColumn::make('serial_number')
                 ->label('Nomor Seri'),
-            ExportColumn::make('asset_tag')
-                ->label('Tag Aset'),
             ExportColumn::make('os')
                 ->label('Sistem Operasi'),
-            ExportColumn::make('os_version')
-                ->label('Versi OS'),
+
             ExportColumn::make('processor')
                 ->label('Prosesor'),
             ExportColumn::make('ram')
                 ->label('RAM'),
             ExportColumn::make('storage_type')
                 ->label('Tipe Penyimpanan'),
-            ExportColumn::make('storage_capacity')
-                ->label('Kapasitas Penyimpanan'),
+
             ExportColumn::make('condition')
                 ->label('Kondisi'),
             ExportColumn::make('status')
                 ->label('Status'),
-            ExportColumn::make('location')
-                ->label('Lokasi'),
-            ExportColumn::make('purchase_date')
-                ->label('Tanggal Pembelian'),
-            ExportColumn::make('warranty_expiry')
-                ->label('Masa Garansi Habis'),
+
             ExportColumn::make('notes')
                 ->label('Catatan'),
             ExportColumn::make('created_at')

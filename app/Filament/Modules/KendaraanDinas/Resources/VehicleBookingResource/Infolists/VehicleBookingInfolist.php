@@ -134,7 +134,7 @@ class VehicleBookingInfolist
                 Section::make('Catatan')
                     ->schema([
                         TextEntry::make('notes')
-                            ->label('Catatan Tambahan')
+                            ->hiddenLabel()
                             ->default('Tidak ada catatan')
                             ->columnSpanFull(),
                     ])

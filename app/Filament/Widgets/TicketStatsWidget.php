@@ -104,8 +104,9 @@ class TicketStatsWidget extends Widget
             $avgFirstResponseMinutes = $isAdmin
                 ? Ticket::whereMonth('created_at', $currentMonth)
                     ->whereYear('created_at', $currentYear)
-                    ->whereNotNull('first_responded_at')
-                    ->selectRaw('AVG(TIMESTAMPDIFF(MINUTE, created_at, first_responded_at)) as avg_minutes')
+                    ->join('ticket_sla', 'tickets.id', '=', 'ticket_sla.ticket_id')
+                    ->whereNotNull('ticket_sla.first_responded_at')
+                    ->selectRaw('AVG(TIMESTAMPDIFF(MINUTE, tickets.created_at, ticket_sla.first_responded_at)) as avg_minutes')
                     ->value('avg_minutes')
                 : null;
 

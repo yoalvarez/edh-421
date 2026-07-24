@@ -50,11 +50,13 @@ class CheckSlaTickets extends Command
     private function processWarnings(int $warningHours, bool $isDryRun): int
     {
         $tickets = Ticket::whereIn('status', TicketStatus::openValues())
-            ->whereNotNull('sla_due_at')
-            ->where('sla_due_at', '>', now())                         // belum breach
-            ->where('sla_due_at', '<=', now()->addHours($warningHours)) // dalam window warning
-            ->whereNull('sla_warning_sent_at')                        // belum pernah notif
-            ->with(['assignedTo'])
+            ->whereHas('sla', fn ($q) => $q
+                ->whereNotNull('sla_due_at')
+                ->where('sla_due_at', '>', now())                           // belum breach
+                ->where('sla_due_at', '<=', now()->addHours($warningHours)) // dalam window warning
+                ->whereNull('sla_warning_sent_at')                          // belum pernah notif
+            )
+            ->with(['assignedTo', 'sla'])
             ->get();
 
         if ($tickets->isEmpty()) {
@@ -76,10 +78,10 @@ class CheckSlaTickets extends Command
 
             if (! $isDryRun) {
                 Notification::send($recipients, TicketSlaWarningNotification::fromTicket($ticket));
-                $ticket->update(['sla_warning_sent_at' => now()]);
+                $ticket->sla->update(['sla_warning_sent_at' => now()]);
             }
 
-            $this->line("  [Warning] {$ticket->ticket_number} — SLA: {$ticket->sla_due_at->format('d/m/Y H:i')} — Notified {$recipients->count()} recipient(s)");
+            $this->line("  [Warning] {$ticket->ticket_number} — SLA: {$ticket->sla->sla_due_at->format('d/m/Y H:i')} — Notified {$recipients->count()} recipient(s)");
             $count++;
         }
 
@@ -92,10 +94,12 @@ class CheckSlaTickets extends Command
     private function processBreaches(bool $isDryRun): int
     {
         $tickets = Ticket::whereIn('status', TicketStatus::openValues())
-            ->whereNotNull('sla_due_at')
-            ->where('sla_due_at', '<', now())   // sudah breach
-            ->whereNull('sla_breach_sent_at')   // belum pernah notif breach
-            ->with(['assignedTo'])
+            ->whereHas('sla', fn ($q) => $q
+                ->whereNotNull('sla_due_at')
+                ->where('sla_due_at', '<', now())   // sudah breach
+                ->whereNull('sla_breach_sent_at')   // belum pernah notif breach
+            )
+            ->with(['assignedTo', 'sla'])
             ->get();
 
         if ($tickets->isEmpty()) {
@@ -120,10 +124,10 @@ class CheckSlaTickets extends Command
 
             if (! $isDryRun) {
                 Notification::send($recipients, TicketSlaBreachNotification::fromTicket($ticket));
-                $ticket->update(['sla_breach_sent_at' => now()]);
+                $ticket->sla->update(['sla_breach_sent_at' => now()]);
             }
 
-            $this->line("  [Breach]  {$ticket->ticket_number} — SLA: {$ticket->sla_due_at->format('d/m/Y H:i')} — Notified {$recipients->count()} recipient(s)");
+            $this->line("  [Breach]  {$ticket->ticket_number} — SLA: {$ticket->sla->sla_due_at->format('d/m/Y H:i')} — Notified {$recipients->count()} recipient(s)");
             $count++;
         }
 

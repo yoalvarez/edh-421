@@ -54,7 +54,7 @@ class TicketSlaBreachNotification extends Notification implements ShouldQueue
             ticketId: $ticket->id,
             ticketNumber: $ticket->ticket_number,
             subject: $ticket->subject,
-            slaDeadline: $ticket->sla_due_at->translatedFormat('d M Y H:i'),
+            slaDeadline: $ticket->sla?->sla_due_at?->translatedFormat('d M Y H:i') ?? '-',
         );
     }
 }

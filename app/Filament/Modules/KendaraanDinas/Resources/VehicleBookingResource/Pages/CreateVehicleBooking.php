@@ -58,13 +58,11 @@ class CreateVehicleBooking extends CreateRecord
         }
     }
 
-    protected function getRedirectUrl(): string
-    {
-        return $this->getResource()::getUrl('index');
-    }
+
 
     protected function getCreatedNotificationTitle(): ?string
     {
         return 'Peminjaman berhasil diajukan dan disetujui';
     }
 }
+

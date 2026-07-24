@@ -41,8 +41,11 @@ class TicketChatWidget extends Widget
         ]);
 
         // Set first_responded_at jika admin merespons untuk pertama kali (bukan catatan internal)
-        if ($isAdmin && ! $this->isInternalNote && ! $ticket->first_responded_at) {
-            $ticket->update(['first_responded_at' => now()]);
+        if ($isAdmin && ! $this->isInternalNote && ! $ticket->sla?->first_responded_at) {
+            $ticket->sla()->updateOrCreate(
+                ['ticket_id' => $ticket->id],
+                ['first_responded_at' => now()]
+            );
         }
 
         // Update status jika admin merespon dan tiket masih open

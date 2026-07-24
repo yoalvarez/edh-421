@@ -68,6 +68,14 @@ class Article extends Model implements HasMedia
     }
 
     /**
+     * Get users who found this article helpful.
+     */
+    public function helpfulVotes(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'article_user_helpful')->withTimestamps();
+    }
+
+    /**
      * Scope for published articles.
      */
     public function scopePublished($query)

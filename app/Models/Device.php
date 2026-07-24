@@ -12,8 +12,6 @@ class Device extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'purchase_date' => 'date',
-        'warranty_expiry' => 'date',
     ];
 
     public function user(): BelongsTo
@@ -41,8 +39,8 @@ class Device extends Model
         if ($this->hostname) {
             return $this->hostname;
         }
-        if ($this->brand && $this->model) {
-            return "{$this->brand} {$this->model}";
+        if ($this->brand) {
+            return $this->brand;
         }
 
         return "Device #{$this->id}";
@@ -57,8 +55,8 @@ class Device extends Model
         if ($this->ram) {
             $specs[] = $this->ram.' RAM';
         }
-        if ($this->storage_type && $this->storage_capacity) {
-            $specs[] = $this->storage_capacity.' '.$this->storage_type;
+        if ($this->storage_type) {
+            $specs[] = $this->storage_type;
         }
 
         return implode(' | ', $specs);
@@ -66,11 +64,7 @@ class Device extends Model
 
     public function isWarrantyExpired(): bool
     {
-        if (! $this->warranty_expiry) {
-            return false;
-        }
-
-        return $this->warranty_expiry->isPast();
+        return false;
     }
 
     public function isAssigned(): bool

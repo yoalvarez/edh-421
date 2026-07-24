@@ -35,15 +35,17 @@ class ThemeColorPage extends Page
 
     public function mount(): void
     {
-        $user = auth()->user();
-        $this->selectedColor = $user->theme_color ?? 'amber';
-        $this->selectedGray = $user->theme_gray ?? 'slate';
-        $this->selectedLevel = (int) ($user->theme_gray_level ?? 1);
-        $this->selectedSidebarStyle = $user->theme_sidebar_style ?? 'default';
-        $this->selectedNavbarStyle = $user->theme_navbar_style ?? 'clean';
-        $this->selectedDensity = $user->theme_density ?? 'comfortable';
-        $this->selectedRadius = $user->theme_radius ?? 'default';
-        $this->selectedContentWidth = $user->theme_content_width ?? 'normal';
+        $user  = auth()->user();
+        $prefs = $user->preferences;
+
+        $this->selectedColor        = $prefs?->theme_color ?? 'amber';
+        $this->selectedGray         = $prefs?->theme_gray ?? 'slate';
+        $this->selectedLevel        = (int) ($prefs?->theme_gray_level ?? 1);
+        $this->selectedSidebarStyle = $prefs?->theme_sidebar_style ?? 'default';
+        $this->selectedNavbarStyle  = $prefs?->theme_navbar_style ?? 'clean';
+        $this->selectedDensity      = $prefs?->theme_density ?? 'comfortable';
+        $this->selectedRadius       = $prefs?->theme_radius ?? 'default';
+        $this->selectedContentWidth = $prefs?->theme_content_width ?? 'normal';
     }
 
     public function selectColor(string $color): void
@@ -128,7 +130,7 @@ class ThemeColorPage extends Page
 
     private function updateThemePreference(array $data, string $message): void
     {
-        auth()->user()->update($data);
+        auth()->user()->getOrCreatePreferences()->update($data);
         Notification::make()->title($message)->success()->send();
         $this->redirect(static::getUrl());
     }

@@ -47,8 +47,10 @@ class TicketFilters
             Tables\Filters\Filter::make('sla_overdue')
                 ->label('SLA Terlampaui')
                 ->query(fn (Builder $query) => $query
-                    ->whereNotNull('sla_due_at')
-                    ->where('sla_due_at', '<', now())
+                    ->whereHas('sla', fn (Builder $q) => $q
+                        ->whereNotNull('sla_due_at')
+                        ->where('sla_due_at', '<', now())
+                    )
                     ->whereIn('status', TicketStatus::openValues())
                 )
                 ->toggle(),

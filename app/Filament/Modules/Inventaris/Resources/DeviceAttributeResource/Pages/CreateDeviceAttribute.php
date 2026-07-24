@@ -17,8 +17,6 @@ class CreateDeviceAttribute extends CreateRecord
     }
 
     // customize redirect after create
-    public function getRedirectUrl(): string
-    {
-        return $this->getResource()::getUrl('index');
-    }
+
 }
+
