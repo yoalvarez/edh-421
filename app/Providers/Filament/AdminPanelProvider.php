@@ -131,6 +131,8 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-computer-desktop'),
                 NavigationGroup::make('Knowledge Management')
                     ->icon('heroicon-o-document-text'),
+                NavigationGroup::make('Executive Dashboard')
+                    ->icon('heroicon-o-presentation-chart-line'),
                 NavigationGroup::make('Manajemen User')
                     ->icon('heroicon-o-users'),
                 NavigationGroup::make('Pengaturan')

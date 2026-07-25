@@ -181,12 +181,15 @@ class Ticket extends Model
         ]);
     }
 
-    public function reopen(): void
+    public function reopen(string $reason): void
     {
         $sla = app(SlaSettings::class);
         $newSlaDueAt = now()->addHours(
             TicketPriority::tryFrom($this->priority)?->slaHours($sla) ?? $sla->low_hours
         );
+
+        // Hapus rating sebelumnya agar user bisa memberikan penilaian ulang
+        $this->rating()->delete();
 
         $this->update([
             // Jika masih ada penanggung jawab, langsung masuk in_progress
@@ -209,11 +212,12 @@ class Ticket extends Model
         );
 
         // Tambahkan komentar internal bahwa tiket ini direopen
+        $roleName = auth()->user()?->isItAdmin() ? 'Admin/Agent' : 'User';
         \App\Models\TicketResponse::create([
             'ticket_id'        => $this->id,
             'user_id'          => auth()->id(),
-            'response'         => 'Tiket dibuka kembali (Reopen) oleh Admin.',
-            'is_internal_note' => true,
+            'message'          => "Tiket dibuka kembali (Reopen) oleh {$roleName}. Alasan: {$reason}",
+            'is_internal_note' => false,
         ]);
     }
 

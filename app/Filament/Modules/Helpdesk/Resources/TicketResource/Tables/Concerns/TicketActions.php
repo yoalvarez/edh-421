@@ -89,15 +89,77 @@ class TicketActions
                 ->iconButton()
                 ->tooltip('Tunggu Konfirmasi User')
                 ->color('info')
+                ->form([
+                    Forms\Components\Textarea::make('reason')
+                        ->label('Pertanyaan / Konfirmasi untuk User')
+                        ->required()
+                        ->placeholder('Misal: Tolong kirimkan screenshot pesan errornya...')
+                        ->rows(3),
+                ])
                 ->requiresConfirmation()
                 ->modalHeading('Tunggu Konfirmasi User?')
-                ->modalDescription('Status tiket akan diubah menjadi "Menunggu User". Pelapor akan mendapat notifikasi.')
-                ->modalSubmitActionLabel('Ya, Tunggu User')
-                ->action(function (Ticket $record) {
+                ->modalDescription('Status tiket akan diubah menjadi "Menunggu User". Pesan Anda akan dikirim ke user.')
+                ->modalSubmitActionLabel('Kirim Konfirmasi')
+                ->action(function (Ticket $record, array $data) {
                     $record->update(['status' => TicketStatus::WaitingForUser->value]);
+                    \App\Models\TicketResponse::create([
+                        'ticket_id'        => $record->id,
+                        'user_id'          => auth()->id(),
+                        'message'          => 'Menunggu Konfirmasi User: ' . $data['reason'],
+                        'is_internal_note' => false,
+                    ]);
                 })
                 ->visible(fn (Ticket $record) => $record->status === TicketStatus::InProgress->value
                     && auth()->user()->isItAdmin()
+                ),
+
+            Tables\Actions\Action::make('reply_confirmation')
+                ->label('Jawab Konfirmasi')
+                ->icon('heroicon-o-chat-bubble-left-ellipsis')
+                ->iconButton()
+                ->tooltip('Jawab Konfirmasi')
+                ->color('primary')
+                ->form([
+                    Forms\Components\Textarea::make('message')
+                        ->label('Jawaban')
+                        ->required()
+                        ->placeholder('Tuliskan jawaban Anda...')
+                        ->rows(3),
+                    Forms\Components\FileUpload::make('attachments')
+                        ->label('Lampiran Pendukung')
+                        ->multiple()
+                        ->maxSize(5120)
+                        ->maxFiles(5)
+                        ->disk('public')
+                        ->directory('ticket-attachments')
+                        ->visibility('public'),
+                ])
+                ->action(function (Ticket $record, array $data) {
+                    $record->update(['status' => TicketStatus::InProgress->value]);
+                    
+                    \App\Models\TicketResponse::create([
+                        'ticket_id'        => $record->id,
+                        'user_id'          => auth()->id(),
+                        'message'          => $data['message'],
+                        'is_internal_note' => false,
+                    ]);
+
+                    $attachments = $data['attachments'] ?? [];
+                    foreach ($attachments as $filePath) {
+                        if ($filePath && \Illuminate\Support\Facades\Storage::disk('public')->exists($filePath)) {
+                            $record->attachments()->create([
+                                'file_name' => basename($filePath),
+                                'file_type' => \Illuminate\Support\Facades\Storage::disk('public')->mimeType($filePath),
+                                'file_size' => \Illuminate\Support\Facades\Storage::disk('public')->size($filePath),
+                                'file_path' => $filePath,
+                                'file_data' => null,
+                            ]);
+                        }
+                    }
+                })
+                ->visible(fn (Ticket $record) => 
+                    $record->status === TicketStatus::WaitingForUser->value
+                    && $record->user_id === auth()->id()
                 ),
 
             Tables\Actions\Action::make('hold_for_sparepart')
@@ -124,7 +186,7 @@ class TicketActions
                     \App\Models\TicketResponse::create([
                         'ticket_id' => $record->id,
                         'user_id' => auth()->id(),
-                        'response' => 'Tiket ditahan (Menunggu Sparepart/Vendor): ' . $data['vendor_notes'],
+                        'message' => 'Tiket ditahan (Menunggu Sparepart/Vendor): ' . $data['vendor_notes'],
                         'is_internal_note' => true,
                     ]);
                 })
@@ -155,12 +217,19 @@ class TicketActions
                 ->iconButton()
                 ->tooltip('Buka Kembali')
                 ->color('warning')
+                ->form([
+                    Forms\Components\Textarea::make('reason')
+                        ->label('Alasan Buka Kembali')
+                        ->required()
+                        ->rows(3)
+                        ->placeholder('Berikan alasan mengapa tiket ini perlu dibuka kembali...'),
+                ])
                 ->requiresConfirmation()
                 ->modalHeading('Buka Kembali Tiket?')
                 ->modalDescription('Tiket akan dikembalikan ke antrian dan dapat ditangani kembali.')
                 ->modalSubmitActionLabel('Ya, Buka Kembali')
-                ->action(fn (Ticket $record) => $record->reopen())
-                ->visible(fn (Ticket $record) => $record->status === TicketStatus::Closed->value
+                ->action(fn (Ticket $record, array $data) => $record->reopen($data['reason']))
+                ->visible(fn (Ticket $record) => in_array($record->status, [TicketStatus::Closed->value, TicketStatus::Resolved->value])
                     && (
                         auth()->user()->isItAdmin()
                         || $record->user_id === auth()->id()
@@ -215,7 +284,7 @@ class TicketActions
             Tables\Actions\EditAction::make()
                 ->iconButton()
                 ->tooltip('Ubah')
-                ->visible(fn () => auth()->user()->isItAdmin()),
+                ->visible(fn (Ticket $record) => auth()->user()->isItAdmin() && $record->status !== TicketStatus::Closed->value),
             Tables\Actions\DeleteAction::make()
                 ->iconButton()
                 ->tooltip('Hapus')

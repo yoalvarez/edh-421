@@ -38,22 +38,15 @@ class ListTickets extends ListRecords
             return $query->count();
         };
 
-        return [
-            'all' => Tab::make('Semua'),
-            TicketStatus::Open->value => Tab::make(TicketStatus::Open->label())
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', TicketStatus::Open->value))
-                ->badge(fn () => $getCount(TicketStatus::Open->value))
-                ->badgeColor(TicketStatus::Open->color()),
-            TicketStatus::InProgress->value => Tab::make(TicketStatus::InProgress->label())
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', TicketStatus::InProgress->value))
-                ->badge(fn () => $getCount(TicketStatus::InProgress->value))
-                ->badgeColor(TicketStatus::InProgress->color()),
-            TicketStatus::Resolved->value => Tab::make(TicketStatus::Resolved->label())
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', TicketStatus::Resolved->value))
-                ->badge(fn () => $getCount(TicketStatus::Resolved->value))
-                ->badgeColor(TicketStatus::Resolved->color()),
-            TicketStatus::Closed->value => Tab::make(TicketStatus::Closed->label())
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', TicketStatus::Closed->value)),
-        ];
+        $tabs = ['all' => Tab::make('Semua')];
+
+        foreach (TicketStatus::cases() as $status) {
+            $tabs[$status->value] = Tab::make($status->label())
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', $status->value))
+                ->badge(fn () => $getCount($status->value))
+                ->badgeColor($status->color());
+        }
+
+        return $tabs;
     }
 }
