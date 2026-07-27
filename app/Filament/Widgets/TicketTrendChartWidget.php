@@ -9,10 +9,8 @@ use Illuminate\Support\Carbon;
 class TicketTrendChartWidget extends ChartWidget
 {
     protected static ?int $sort = 2;
-    
+
     protected int | string | array $columnSpan = 'full';
-    
-    protected static string $color = 'primary';
 
     public function getHeading(): string
     {
@@ -22,11 +20,11 @@ class TicketTrendChartWidget extends ChartWidget
     public function getDescription(): ?string
     {
         return match ($this->filter) {
-            '7_days' => 'Statistik Harian (7 Hari Terakhir)',
-            '30_days' => 'Statistik Harian (30 Hari Terakhir)',
+            '7_days'   => 'Statistik Harian (7 Hari Terakhir)',
+            '30_days'  => 'Statistik Harian (30 Hari Terakhir)',
             '6_months' => 'Statistik Bulanan (6 Bulan Terakhir)',
             '12_months' => 'Statistik Bulanan (12 Bulan Terakhir)',
-            default => null,
+            default    => null,
         };
     }
 
@@ -40,8 +38,8 @@ class TicketTrendChartWidget extends ChartWidget
     protected function getFilters(): ?array
     {
         return [
-            '7_days' => '7 Hari Terakhir',
-            '30_days' => '30 Hari Terakhir',
+            '7_days'   => '7 Hari Terakhir',
+            '30_days'  => '30 Hari Terakhir',
             '6_months' => '6 Bulan Terakhir',
             '12_months' => '12 Bulan Terakhir',
         ];
@@ -74,8 +72,8 @@ class TicketTrendChartWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Jumlah Tiket',
-                    'data' => $data,
+                    'label'        => 'Jumlah Tiket',
+                    'data'         => $data,
                     'borderRadius' => 6,
                     'borderSkipped' => false,
                 ],

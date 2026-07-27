@@ -15,74 +15,46 @@ class SelectTicketService extends Page
 
     public function getSubheading(): ?string
     {
-        return 'Pilih jenis layanan yang sesuai dengan kebutuhan Anda. Tim IT Helpdesk siap membantu.';
+        return 'Pilih kategori permasalahan yang sesuai. Tim IT Helpdesk siap membantu.';
     }
 
     public function getServices(): array
     {
         return [
             [
-                'key' => 'incident_management',
-                'label' => 'Manajemen Insiden',
-                'description' => 'Menangani gangguan atau masalah teknis yang terjadi pada sistem, perangkat, atau aplikasi agar kembali normal secepat mungkin.',
-                'icon' => 'heroicon-o-exclamation-triangle',
-                'color' => 'danger',
+                'key'         => 'hardware',
+                'label'       => 'Hardware',
+                'description' => 'Perangkat fisik bermasalah — laptop/PC tidak menyala, monitor rusak, printer error, keyboard atau mouse tidak berfungsi.',
+                'icon'        => 'heroicon-o-cpu-chip',
+                'color'       => 'danger',
             ],
             [
-                'key' => 'service_request',
-                'label' => 'Permintaan Layanan',
-                'description' => 'Melayani permintaan user terkait kebutuhan IT, seperti instalasi software, pembuatan akun, atau reset password.',
-                'icon' => 'heroicon-o-clipboard-document-list',
-                'color' => 'info',
+                'key'         => 'software',
+                'label'       => 'Software & Sistem',
+                'description' => 'Masalah atau permintaan terkait aplikasi — error program, permintaan instalasi, update software, atau konfigurasi sistem.',
+                'icon'        => 'heroicon-o-code-bracket-square',
+                'color'       => 'info',
             ],
             [
-                'key' => 'user_support',
-                'label' => 'Dukungan User',
-                'description' => 'Memberikan bantuan dan panduan kepada user dalam menggunakan perangkat atau aplikasi IT.',
-                'icon' => 'heroicon-o-user-circle',
-                'color' => 'success',
+                'key'         => 'network',
+                'label'       => 'Jaringan & Infrastruktur',
+                'description' => 'Koneksi internet/WiFi putus atau lambat, masalah kabel LAN, konfigurasi jaringan, atau gangguan akses VPN.',
+                'icon'        => 'heroicon-o-wifi',
+                'color'       => 'warning',
             ],
             [
-                'key' => 'access_management',
-                'label' => 'Manajemen Akses',
-                'description' => 'Mengatur dan mengelola hak akses user terhadap sistem atau data sesuai dengan peran masing-masing.',
-                'icon' => 'heroicon-o-key',
-                'color' => 'warning',
+                'key'         => 'account_access',
+                'label'       => 'Akun & Hak Akses',
+                'description' => 'Lupa password, akun terkunci, permintaan akses ke sistem/folder, pembuatan akun baru, atau masalah keamanan data.',
+                'icon'        => 'heroicon-o-key',
+                'color'       => 'primary',
             ],
             [
-                'key' => 'asset_management',
-                'label' => 'Manajemen Aset',
-                'description' => 'Melakukan pendataan, pemantauan, dan pengelolaan seluruh aset IT seperti komputer, laptop, dan perangkat lainnya.',
-                'icon' => 'heroicon-o-computer-desktop',
-                'color' => 'primary',
-            ],
-            [
-                'key' => 'change_management',
-                'label' => 'Manajemen Perubahan',
-                'description' => 'Mengelola perubahan pada sistem atau infrastruktur IT agar berjalan terencana dan tidak menimbulkan gangguan.',
-                'icon' => 'heroicon-o-arrow-path',
-                'color' => 'warning',
-            ],
-            [
-                'key' => 'network_support',
-                'label' => 'Dukungan Jaringan',
-                'description' => 'Menangani permasalahan jaringan seperti koneksi internet, WiFi, maupun konfigurasi jaringan internal.',
-                'icon' => 'heroicon-o-wifi',
-                'color' => 'info',
-            ],
-            [
-                'key' => 'security_support',
-                'label' => 'Dukungan Keamanan',
-                'description' => 'Menjaga keamanan sistem dan data dari ancaman seperti virus, malware, atau akses tidak sah.',
-                'icon' => 'heroicon-o-shield-check',
-                'color' => 'danger',
-            ],
-            [
-                'key' => 'documentation_kb',
-                'label' => 'Dokumentasi & Basis Pengetahuan',
-                'description' => 'Menyediakan dokumentasi, panduan, dan solusi atas masalah umum sebagai referensi bagi user.',
-                'icon' => 'heroicon-o-book-open',
-                'color' => 'gray',
+                'key'         => 'general_support',
+                'label'       => 'Bantuan Umum (Lainnya)',
+                'description' => 'Pertanyaan teknis umum, permintaan panduan penggunaan, atau permasalahan IT yang tidak termasuk kategori di atas.',
+                'icon'        => 'heroicon-o-chat-bubble-left-right',
+                'color'       => 'success',
             ],
         ];
     }

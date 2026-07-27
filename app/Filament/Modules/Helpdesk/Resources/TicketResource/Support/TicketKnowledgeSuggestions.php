@@ -69,15 +69,11 @@ class TicketKnowledgeSuggestions
     private static function categoryKeywords(string $ticketCategory)
     {
         return collect(match ($ticketCategory) {
-            TicketCategory::IncidentManagement->value => ['insiden', 'error', 'rusak', 'gagal', 'gangguan', 'tidak berfungsi'],
-            TicketCategory::NetworkSupport->value => ['jaringan', 'wifi', 'internet', 'koneksi', 'network', 'lan', 'ip'],
-            TicketCategory::AssetManagement->value => ['aset', 'perangkat', 'hardware', 'device', 'inventaris', 'laptop', 'komputer'],
-            TicketCategory::UserSupport->value => ['akun', 'login', 'password', 'pengguna', 'reset', 'user'],
-            TicketCategory::AccessManagement->value => ['akses', 'permission', 'login', 'password', 'hak akses', 'izin'],
-            TicketCategory::SecuritySupport->value => ['keamanan', 'virus', 'malware', 'security', 'enkripsi', 'backup'],
-            TicketCategory::ServiceRequest->value => ['instalasi', 'install', 'permintaan', 'request', 'setup', 'konfigurasi'],
-            TicketCategory::ChangeManagement->value => ['update', 'upgrade', 'migrasi', 'perubahan', 'konfigurasi', 'setting'],
-            TicketCategory::DocumentationKb->value => ['panduan', 'manual', 'tutorial', 'dokumentasi', 'cara', 'langkah'],
+            TicketCategory::Hardware->value     => ['rusak', 'error', 'hardware', 'perangkat', 'laptop', 'komputer', 'printer', 'monitor', 'keyboard', 'mouse', 'gangguan', 'tidak berfungsi'],
+            TicketCategory::Network->value      => ['jaringan', 'wifi', 'internet', 'koneksi', 'network', 'lan', 'ip', 'lambat', 'putus'],
+            TicketCategory::Software->value     => ['instalasi', 'install', 'aplikasi', 'software', 'program', 'error', 'gagal', 'lisensi', 'update', 'upgrade', 'konfigurasi', 'setting'],
+            TicketCategory::AccountAccess->value => ['akun', 'akses', 'login', 'password', 'hak akses', 'izin', 'permission', 'reset', 'pengguna'],
+            TicketCategory::GeneralSupport->value => ['panduan', 'manual', 'tutorial', 'dokumentasi', 'bantuan', 'cara', 'langkah', 'perubahan', 'request'],
             default => [],
         });
     }

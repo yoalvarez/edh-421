@@ -28,6 +28,7 @@ class ExecutiveDashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
+            \App\Filament\Widgets\ExecutiveInsightsWidget::class,
             \App\Filament\Widgets\ExecutiveKpiWidget::class,
             \App\Filament\Widgets\TicketTrendChartWidget::class,
             \App\Filament\Widgets\TicketsByCategoryChartWidget::class,

@@ -67,7 +67,8 @@ class RecentTicketsWidget extends BaseWidget
                     ->label('No. Tiket')
                     ->weight('bold')
                     ->searchable()
-                    ->copyable(),
+                    ->url(fn ($record) => TicketResource::getUrl('view', ['record' => $record]))
+                    ->color('primary'),
 
                 Tables\Columns\TextColumn::make('subject')
                     ->label('Subjek')

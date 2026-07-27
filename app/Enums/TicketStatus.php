@@ -16,7 +16,7 @@ enum TicketStatus: string
         return match ($this) {
             self::Open => 'Dibuka',
             self::InProgress => 'Diproses',
-            self::WaitingForUser => 'Menunggu User',
+            self::WaitingForUser => 'Menunggu Tanggapan User',
             self::PendingVendor => 'Menunggu Sparepart',
             self::Resolved => 'Selesai',
             self::Closed => 'Ditutup',

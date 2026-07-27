@@ -54,13 +54,20 @@ class TicketForm
                             ->afterStateUpdated(fn (Forms\Set $set, $state) => $state ? $set('device_id', null) : null),
 
                         Forms\Components\Select::make('category')
-                            ->label('Layanan')
+                            ->label('Kategori')
                             ->options(TicketCategory::serviceOptions())
                             ->required()
-                            ->default(TicketCategory::IncidentManagement->value)
+                            ->default(TicketCategory::Hardware->value)
                             ->disabled(fn ($record) => $record !== null && ! auth()->user()->isItAdmin())
                             ->dehydrated(true)
                             ->live(),
+
+                        Forms\Components\TextInput::make('sub_category')
+                            ->label('Sub-Kategori (Objek Detail)')
+                            ->helperText('Contoh: Printer Rusak, Lupa Password, Aplikasi Lambat')
+                            ->maxLength(255)
+                            ->disabled(fn ($record) => $record !== null && ! auth()->user()->isItAdmin())
+                            ->dehydrated(true),
 
                         Forms\Components\Select::make('priority')
                             ->label('Prioritas')

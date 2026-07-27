@@ -77,8 +77,9 @@ class TicketObserver
             'priority' => $ticket->priority,
         ]);
 
-        // Send queued notifications to all admins except ticket creator
-        $admins = User::itAdmins()->where('id', '!=', $ticket->user_id)->get();
+        // Send queued notifications to all IT admins/agents.
+        // No exclusion: even if a super_admin creates the ticket, all agents must be notified.
+        $admins = User::itAdmins()->get();
         $notification = TicketCreatedNotification::fromTicket($ticket);
 
         Notification::send($admins, $notification);

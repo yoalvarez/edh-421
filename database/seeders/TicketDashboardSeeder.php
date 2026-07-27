@@ -58,18 +58,8 @@ class TicketDashboardSeeder extends Seeder
 
                 $priority = collect(TicketPriority::cases())->random();
                 
-                // Only pick categories that exist in DB ENUM
-                $allowedCategories = [
-                    TicketCategory::IncidentManagement,
-                    TicketCategory::ServiceRequest,
-                    TicketCategory::UserSupport,
-                    TicketCategory::AccessManagement,
-                    TicketCategory::AssetManagement,
-                    TicketCategory::ChangeManagement,
-                    TicketCategory::NetworkSupport,
-                    TicketCategory::SecuritySupport,
-                    TicketCategory::DocumentationKb,
-                ];
+                // Use new 5-category system
+                $allowedCategories = TicketCategory::cases();
                 $category = collect($allowedCategories)->random();
                 
                 // Determine SLA hours based on priority
