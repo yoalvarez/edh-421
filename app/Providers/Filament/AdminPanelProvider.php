@@ -82,8 +82,9 @@ class AdminPanelProvider extends PanelProvider
             ->when($this->settings->registration_enabled ?? true, fn ($panel) => $panel->registration(Register::class))
             ->when($this->settings->password_reset_enabled ?? true, fn ($panel) => $panel->passwordReset())
             ->when($this->settings->email_verification_required ?? false, fn ($panel) => $panel->emailVerification())
+            ->brandName('Klinik TI')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#0284c7'), // Corporate blue
             ])
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->discoverResources(in: app_path('Filament/Modules'), for: 'App\\Filament\\Modules')

@@ -1,0 +1,302 @@
+@startuml EDH_ERD
+
+' =============================================
+' ERD — Employee Digital Hub (Klinik TI)
+' Modul Peminjaman KDO dikecualikan
+' =============================================
+
+hide methods
+hide stereotypes
+
+skinparam linetype ortho
+skinparam class {
+    BackgroundColor White
+    BorderColor #555555
+    HeaderBackgroundColor #4A90D9
+    HeaderFontColor White
+    FontSize 11
+    AttributeFontSize 10
+}
+
+' ============================================================
+' NAMESPACE: Manajemen Pengguna & RBAC
+' ============================================================
+
+package "Manajemen Pengguna & RBAC" #EAF4FF {
+
+    entity users {
+        * <<PK>> id : bigint
+        --
+        * name : varchar
+        * nip : varchar(9) <<unique>>
+        email : varchar <<unique, nullable>>
+        phone_number : varchar(20)
+        password : varchar <<nullable>>
+        avatar_url : varchar
+        deleted_at : timestamp <<soft delete>>
+        created_at / updated_at
+    }
+
+    entity roles {
+        * <<PK>> id : bigint
+        --
+        * name : varchar
+        * guard_name : varchar
+        created_at / updated_at
+    }
+
+    entity permissions {
+        * <<PK>> id : bigint
+        --
+        * name : varchar
+        * guard_name : varchar
+        created_at / updated_at
+    }
+
+    entity model_has_roles {
+        * <<FK>> role_id : bigint
+        * model_type : varchar
+        * <<FK>> model_id : bigint
+    }
+
+    entity model_has_permissions {
+        * <<FK>> permission_id : bigint
+        * model_type : varchar
+        * <<FK>> model_id : bigint
+    }
+
+    entity role_has_permissions {
+        * <<FK>> permission_id : bigint
+        * <<FK>> role_id : bigint
+    }
+
+}
+
+' ============================================================
+' NAMESPACE: IT Helpdesk (Layanan Tiket)
+' ============================================================
+
+package "IT Helpdesk" #FFF4EA {
+
+    entity tickets {
+        * <<PK>> id : bigint
+        --
+        * ticket_number : varchar <<unique>>
+        * <<FK>> user_id : bigint <<pelapor>>
+        <<FK>> device_id : bigint <<nullable>>
+        <<FK>> assigned_to : bigint <<nullable, teknisi>>
+        * category : enum
+        * priority : enum (low|medium|high|critical)
+        * subject : varchar
+        * description : text
+        * status : enum (open|in_progress|waiting_for_user\npending_vendor|resolved|closed)
+        is_external_device : boolean
+        resolution_notes : text <<nullable>>
+        resolved_at : timestamp <<nullable>>
+        closed_at : timestamp <<nullable>>
+        created_at / updated_at
+    }
+
+    entity ticket_sla {
+        * <<PK>> id : bigint
+        --
+        * <<FK>> ticket_id : bigint <<unique>>
+        sla_due_at : timestamp
+        first_responded_at : timestamp
+        sla_paused_at : timestamp
+        sla_warning_sent_at : timestamp
+        sla_breach_sent_at : timestamp
+        created_at / updated_at
+    }
+
+    entity ticket_responses {
+        * <<PK>> id : bigint
+        --
+        * <<FK>> ticket_id : bigint
+        * <<FK>> user_id : bigint
+        * message : text
+        is_internal_note : boolean
+        created_at / updated_at
+    }
+
+    entity ticket_attachments {
+        * <<PK>> id : bigint
+        --
+        * <<FK>> ticket_id : bigint
+        * file_name : varchar
+        file_path : varchar
+        file_type : varchar
+        file_size : bigint
+        created_at / updated_at
+    }
+
+    entity ticket_audit_logs {
+        * <<PK>> id : bigint
+        --
+        * <<FK>> ticket_id : bigint
+        <<FK>> user_id : bigint <<nullable>>
+        * event : varchar
+        * description : varchar
+        old_values : json <<nullable>>
+        new_values : json <<nullable>>
+        created_at / updated_at
+    }
+
+    entity ticket_ratings {
+        * <<PK>> id : bigint
+        --
+        * <<FK>> ticket_id : bigint <<unique>>
+        * <<FK>> user_id : bigint
+        * score : tinyint (1-5)
+        feedback : text <<nullable>>
+        created_at / updated_at
+    }
+
+}
+
+' ============================================================
+' NAMESPACE: Inventaris Perangkat
+' ============================================================
+
+package "Inventaris Perangkat" #EAFFF0 {
+
+    entity devices {
+        * <<PK>> id : bigint
+        --
+        <<FK>> user_id : bigint <<pemegang, nullable>>
+        <<FK>> unit_id : bigint <<nullable>>
+        * type : enum (laptop|desktop|printer|router|...)
+        hostname : varchar
+        ip_address : varchar
+        os : varchar
+        processor : varchar
+        ram : varchar
+        storage_type : enum (SSD|HDD|NVMe|Hybrid)
+        brand : varchar
+        serial_number : varchar <<unique, nullable>>
+        condition : enum (excellent|good|fair|poor|broken)
+        status : enum (active|inactive|maintenance|retired)
+        responsible_section : varchar
+        notes : text
+        created_at / updated_at
+    }
+
+    entity device_attributes {
+        * <<PK>> id : bigint
+        --
+        * name : varchar
+        * slug : varchar <<unique>>
+        * type : enum (text|number|select|boolean|date)
+        options : json <<nullable, untuk type select>>
+        is_required : boolean
+        is_active : boolean
+        sort_order : integer
+        created_at / updated_at
+    }
+
+    entity device_attribute_values {
+        * <<PK>> id : bigint
+        --
+        * <<FK>> device_id : bigint
+        * <<FK>> device_attribute_id : bigint
+        value : text
+        created_at / updated_at
+    }
+
+    entity units {
+        * <<PK>> id : bigint
+        --
+        * name : varchar
+        code : varchar <<unique, nullable>>
+        description : text
+        created_at / updated_at
+    }
+
+}
+
+' ============================================================
+' NAMESPACE: Knowledge Management
+' ============================================================
+
+package "Knowledge Management" #F9EAFF {
+
+    entity categories {
+        * <<PK>> id : bigint
+        --
+        * name : varchar
+        * slug : varchar <<unique>>
+        description : text <<nullable>>
+        is_active : boolean
+        created_at / updated_at
+    }
+
+    entity articles {
+        * <<PK>> id : bigint
+        --
+        <<FK>> user_id : bigint <<penulis, nullable>>
+        <<FK>> category_id : bigint <<nullable>>
+        * title : varchar
+        * slug : varchar <<unique>>
+        * author_name : varchar
+        * content : longtext
+        * status : enum (draft|published|archived)
+        published_at : timestamp <<nullable>>
+        featured_image : varchar <<nullable>>
+        views : integer
+        created_at / updated_at
+    }
+
+    entity article_user_helpful {
+        * <<FK>> article_id : bigint
+        * <<FK>> user_id : bigint
+        created_at / updated_at
+    }
+
+}
+
+' ============================================================
+' RELASI — Manajemen Pengguna & RBAC
+' ============================================================
+
+users         "1" --o{ model_has_roles        : memiliki role >
+roles         "1" --o{ model_has_roles        : diberikan ke >
+users         "1" --o{ model_has_permissions  : memiliki permission >
+permissions   "1" --o{ model_has_permissions  : diberikan ke >
+roles         "1" --o{ role_has_permissions   : memiliki >
+permissions   "1" --o{ role_has_permissions   : diberikan ke >
+
+' ============================================================
+' RELASI — IT Helpdesk
+' ============================================================
+
+users         "1" --o{ tickets               : pelapor >
+users         "1" --o{ tickets               : assigned_to (teknisi) >
+tickets       "1" --|| ticket_sla            : SLA 1-to-1 >
+tickets       "1" --o| ticket_ratings        : rating 1-to-0..1 >
+tickets       "1" --o{ ticket_responses      : percakapan >
+tickets       "1" --o{ ticket_attachments    : lampiran >
+tickets       "1" --o{ ticket_audit_logs     : log perubahan >
+users         "1" --o{ ticket_responses      : menulis >
+users         "1" --o{ ticket_ratings        : memberi rating >
+users         "1" --o{ ticket_audit_logs     : melakukan aksi >
+
+' ============================================================
+' RELASI — Inventaris Perangkat
+' ============================================================
+
+users             "0..1" --o{ devices                  : memegang >
+units             "1"    --o{ devices                  : milik unit >
+devices           "1"    --o{ device_attribute_values  : memiliki nilai >
+device_attributes "1"    --o{ device_attribute_values  : mendefinisikan >
+devices           "1"    --o{ tickets                  : terkait tiket >
+
+' ============================================================
+' RELASI — Knowledge Management
+' ============================================================
+
+users      "1" --o{ articles             : menulis >
+categories "1" --o{ articles             : mengkategorikan >
+articles   "1" --o{ article_user_helpful : ditandai helpful >
+users      "1" --o{ article_user_helpful : menandai helpful >
+
+@enduml

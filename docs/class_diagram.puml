@@ -1,0 +1,311 @@
+@startuml EDH_ClassDiagram
+!theme plain
+skinparam linetype ortho
+skinparam classBackgroundColor #FAFAFA
+skinparam classBorderColor #555555
+skinparam classHeaderBackgroundColor #2C3E50
+skinparam classHeaderFontColor #FFFFFF
+skinparam classFontSize 11
+skinparam ArrowColor #555555
+skinparam noteBackgroundColor #FFF9C4
+skinparam noteBorderColor #F9A825
+
+' =============================================
+' SHARED: USERS
+' =============================================
+package "Manajemen Pengguna" #EEF5FF {
+  class users {
+    + id : bigint <<PK>>
+    + name : varchar
+    + nip : varchar(9) <<UNIQUE>>
+    + email : varchar <<UNIQUE, nullable>>
+    + phone_number : varchar <<nullable>>
+    + avatar_url : varchar <<nullable>>
+    + password : varchar <<nullable>>
+    + email_verified_at : timestamp <<nullable>>
+    + remember_token : varchar
+    + created_at : timestamp
+    + updated_at : timestamp
+    + deleted_at : timestamp <<softDelete>>
+  }
+}
+
+' =============================================
+' LAYANAN TIKET
+' =============================================
+package "Layanan Tiket" #FFF0F0 {
+  class tickets {
+    + id : bigint <<PK>>
+    + user_id : bigint <<FK>>
+    + device_id : bigint <<FK, nullable>>
+    + assigned_to : bigint <<FK, nullable>>
+    + ticket_number : varchar <<UNIQUE>>
+    + category : varchar
+    + sub_category : varchar <<nullable>>
+    + priority : enum
+    + subject : varchar
+    + description : text
+    + status : enum
+    + resolution_notes : text <<nullable>>
+    + is_external_device : boolean
+    + resolved_at : timestamp <<nullable>>
+    + closed_at : timestamp <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note top of tickets
+    <b>ticket_number:</b> TKT-YYYYMMDD-XXXX
+    <b>priority:</b> low | medium | high | critical
+    <b>status:</b> open | in_progress | waiting_for_user
+           | pending_vendor | resolved | closed
+    <b>category:</b> hardware | software | network
+              | account_access | general_support
+    Auto-close 3 hari setelah resolved tanpa rating
+  end note
+
+  class ticket_sla {
+    + id : bigint <<PK>>
+    + ticket_id : bigint <<FK, UNIQUE>>
+    + sla_due_at : timestamp <<nullable>>
+    + sla_paused_at : timestamp <<nullable>>
+    + first_responded_at : timestamp <<nullable>>
+    + sla_warning_sent_at : timestamp <<nullable>>
+    + sla_breach_sent_at : timestamp <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note right of ticket_sla
+    SLA di-pause saat status:
+    waiting_for_user / pending_vendor
+    Breach jika resolved_at > sla_due_at
+  end note
+
+  class ticket_responses {
+    + id : bigint <<PK>>
+    + ticket_id : bigint <<FK>>
+    + user_id : bigint <<FK>>
+    + message : text
+    + is_internal_note : boolean
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  class ticket_attachments {
+    + id : bigint <<PK>>
+    + ticket_id : bigint <<FK>>
+    + file_name : varchar
+    + file_type : varchar <<nullable>>
+    + file_size : bigint <<nullable>>
+    + file_path : varchar <<nullable>>
+    + file_data : longtext <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  class ticket_audit_logs {
+    + id : bigint <<PK>>
+    + ticket_id : bigint <<FK>>
+    + user_id : bigint <<FK, nullable>>
+    + event : varchar
+    + description : varchar
+    + old_values : json <<nullable>>
+    + new_values : json <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note right of ticket_audit_logs
+    event: created | status_changed
+    | assigned | resolved | closed | updated
+    Dicatat otomatis oleh TicketObserver
+  end note
+
+  class ticket_ratings {
+    + id : bigint <<PK>>
+    + ticket_id : bigint <<FK, UNIQUE>>
+    + user_id : bigint <<FK>>
+    + score : tinyint
+    + feedback : text <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note right of ticket_ratings
+    score: skala 1 - 5 bintang
+    Hanya bisa dinilai oleh pelapor
+    Efek: tiket pindah ke status closed
+  end note
+}
+
+' =============================================
+' DATA PERANGKAT
+' =============================================
+package "Data Perangkat" #F0FFF0 {
+  class devices {
+    + id : bigint <<PK>>
+    + user_id : bigint <<FK, nullable>>
+    + unit_id : bigint <<FK, nullable>>
+    + type : enum
+    + hostname : varchar <<nullable>>
+    + ip_address : varchar <<nullable>>
+    + os : varchar <<nullable>>
+    + processor : varchar <<nullable>>
+    + ram : varchar <<nullable>>
+    + storage_type : enum <<nullable>>
+    + printer_connection : enum <<nullable>>
+    + printer_function : varchar <<nullable>>
+    + brand : varchar <<nullable>>
+    + serial_number : varchar <<UNIQUE, nullable>>
+    + condition : enum
+    + status : enum
+    + responsible_section : varchar <<nullable>>
+    + notes : text <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note top of devices
+    <b>type:</b> laptop | desktop | all-in-one | workstation
+           | printer | scanner | router | switch
+           | access-point | other
+    <b>condition:</b> excellent | good | fair | poor | broken
+    <b>status:</b> active | inactive | maintenance | retired
+    <b>storage_type:</b> SSD | HDD | NVMe | Hybrid
+  end note
+
+  class device_attributes {
+    + id : bigint <<PK>>
+    + name : varchar
+    + slug : varchar <<UNIQUE>>
+    + type : enum
+    + options : json <<nullable>>
+    + is_required : boolean
+    + is_active : boolean
+    + sort_order : int
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note right of device_attributes
+    type: text | number | select
+    | boolean | date | textarea
+    options diisi jika type = select
+  end note
+
+  class device_attribute_values {
+    + id : bigint <<PK>>
+    + device_id : bigint <<FK>>
+    + device_attribute_id : bigint <<FK>>
+    + value : text <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note right of device_attribute_values
+    UNIQUE(device_id, device_attribute_id)
+    Pola EAV untuk atribut dinamis
+  end note
+
+  class units {
+    + id : bigint <<PK>>
+    + name : varchar
+    + code : varchar <<UNIQUE, nullable>>
+    + description : text <<nullable>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+}
+
+' =============================================
+' KNOWLEDGE BASE
+' =============================================
+package "Knowledge Base" #FFFAF0 {
+  class articles {
+    + id : bigint <<PK>>
+    + user_id : bigint <<FK, nullable>>
+    + category_id : bigint <<FK, nullable>>
+    + title : varchar
+    + slug : varchar <<UNIQUE>>
+    + author_name : varchar
+    + content : longtext
+    + featured_image : varchar <<nullable>>
+    + status : varchar
+    + published_at : timestamp <<nullable>>
+    + views : int
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note top of articles
+    status: draft | published | archived
+    Featured image: 3 ukuran auto-konversi
+    via background queue (Spatie Media Library)
+  end note
+
+  class categories {
+    + id : bigint <<PK>>
+    + name : varchar
+    + slug : varchar <<UNIQUE>>
+    + description : text <<nullable>>
+    + is_active : boolean
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  class article_user_helpful <<pivot>> {
+    + id : bigint <<PK>>
+    + article_id : bigint <<FK>>
+    + user_id : bigint <<FK>>
+    + created_at : timestamp
+    + updated_at : timestamp
+  }
+
+  note bottom of article_user_helpful
+    UNIQUE(article_id, user_id)
+    Pivot tabel N:N - Helpful votes
+  end note
+}
+
+' =============================================
+' RELASI
+' =============================================
+
+' users -- tickets
+users "1" --> "N" tickets : membuat (user_id)
+users "1" --> "N" tickets : ditugaskan (assigned_to)
+
+' tickets -- turunan (1:1)
+tickets "1" *-- "1" ticket_sla
+tickets "1" *-- "0..1" ticket_ratings
+
+' tickets -- turunan (1:N)
+tickets "1" *-- "N" ticket_responses
+tickets "1" *-- "N" ticket_attachments
+tickets "1" *-- "N" ticket_audit_logs
+
+' users -- turunan tiket
+users "1" --> "N" ticket_responses : menulis
+users "0..1" --> "N" ticket_audit_logs : mencatat
+
+' devices -- tickets
+devices "0..1" --> "N" tickets : terkait
+
+' users -- devices
+users "0..1" --> "N" devices : memiliki
+
+' units -- devices
+units "0..1" --> "N" devices : unit organisasi
+
+' devices -- atribut dinamis (EAV)
+devices "1" *-- "N" device_attribute_values
+device_attributes "1" *-- "N" device_attribute_values
+
+' knowledge base
+users "1" --> "N" articles : menulis
+categories "1" --> "N" articles : kategori
+articles "1" *-- "N" article_user_helpful
+users "1" --> "N" article_user_helpful : vote
+
+@enduml

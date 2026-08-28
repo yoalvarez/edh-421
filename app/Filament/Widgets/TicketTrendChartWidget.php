@@ -10,7 +10,20 @@ class TicketTrendChartWidget extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected int | string | array $columnSpan = 'full';
+    protected static ?string $maxHeight = '275px';
+
+    // Use custom view
+    protected static string $view = 'filament.widgets.ticket-trend-chart-widget';
+
+    public ?string $startMonth = null;
+    public ?string $endMonth = null;
+
+    public function mount(): void
+    {
+        // Default: Jan to Dec of current year
+        $this->startMonth = Carbon::now()->startOfYear()->format('Y-m');
+        $this->endMonth = Carbon::now()->format('Y-m');
+    }
 
     public function getHeading(): string
     {
@@ -19,13 +32,12 @@ class TicketTrendChartWidget extends ChartWidget
 
     public function getDescription(): ?string
     {
-        return match ($this->filter) {
-            '7_days'   => 'Statistik Harian (7 Hari Terakhir)',
-            '30_days'  => 'Statistik Harian (30 Hari Terakhir)',
-            '6_months' => 'Statistik Bulanan (6 Bulan Terakhir)',
-            '12_months' => 'Statistik Bulanan (12 Bulan Terakhir)',
-            default    => null,
-        };
+        if ($this->startMonth && $this->endMonth) {
+            $start = Carbon::createFromFormat('Y-m', $this->startMonth)->translatedFormat('F Y');
+            $end = Carbon::createFromFormat('Y-m', $this->endMonth)->translatedFormat('F Y');
+            return "Statistik Bulanan ({$start} - {$end})";
+        }
+        return 'Statistik Bulanan';
     }
 
     public static function canView(): bool
@@ -33,49 +45,53 @@ class TicketTrendChartWidget extends ChartWidget
         return request()->routeIs('filament.admin.pages.executive-dashboard');
     }
 
-    public ?string $filter = '30_days';
-
-    protected function getFilters(): ?array
-    {
-        return [
-            '7_days'   => '7 Hari Terakhir',
-            '30_days'  => '30 Hari Terakhir',
-            '6_months' => '6 Bulan Terakhir',
-            '12_months' => '12 Bulan Terakhir',
-        ];
-    }
-
     protected function getData(): array
     {
-        $activeFilter = $this->filter;
         $data = [];
         $labels = [];
 
-        if (in_array($activeFilter, ['7_days', '30_days'])) {
-            $days = $activeFilter === '7_days' ? 7 : 30;
-            for ($i = $days - 1; $i >= 0; $i--) {
-                $date = Carbon::now()->subDays($i);
-                $labels[] = $date->format('d M');
-                $data[] = Ticket::whereDate('created_at', $date->toDateString())->count();
-            }
-        } else {
-            $months = $activeFilter === '6_months' ? 6 : 12;
-            for ($i = $months - 1; $i >= 0; $i--) {
-                $date = Carbon::now()->startOfMonth()->subMonths($i);
-                $labels[] = $date->format('M Y');
-                $data[] = Ticket::whereYear('created_at', $date->year)
-                    ->whereMonth('created_at', $date->month)
-                    ->count();
-            }
+        // Fallback to current year if invalid
+        $startStr = $this->startMonth ?: Carbon::now()->startOfYear()->format('Y-m');
+        $endStr = $this->endMonth ?: Carbon::now()->endOfYear()->format('Y-m');
+
+        try {
+            $start = Carbon::createFromFormat('Y-m', $startStr)->startOfMonth();
+            $end = Carbon::createFromFormat('Y-m', $endStr)->endOfMonth();
+        } catch (\Exception $e) {
+            $start = Carbon::now()->startOfYear();
+            $end = Carbon::now()->endOfYear();
+        }
+
+        if ($start->gt($end)) {
+            // Swap if start is after end
+            $temp = $start;
+            $start = $end;
+            $end = $temp;
+        }
+
+        $period = \Carbon\CarbonPeriod::create($start, '1 month', $end);
+        
+        $tickets = Ticket::whereBetween('created_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
+            ->selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count')
+            ->groupBy('year', 'month')
+            ->get()
+            ->mapWithKeys(function ($item) {
+                return [sprintf('%04d-%02d', $item->year, $item->month) => $item->count];
+            });
+
+        foreach ($period as $date) {
+            $monthString = $date->format('Y-m');
+            $labels[] = $date->translatedFormat('M Y');
+            $data[] = $tickets->get($monthString, 0);
         }
 
         return [
             'datasets' => [
                 [
-                    'label'        => 'Jumlah Tiket',
-                    'data'         => $data,
-                    'borderRadius' => 6,
-                    'borderSkipped' => false,
+                    'label' => 'Jumlah Tiket',
+                    'data'  => $data,
+                    'fill'  => 'start',
+                    'tension' => 0.4,
                 ],
             ],
             'labels' => $labels,
@@ -84,6 +100,6 @@ class TicketTrendChartWidget extends ChartWidget
 
     protected function getType(): string
     {
-        return 'bar';
+        return 'line';
     }
 }
